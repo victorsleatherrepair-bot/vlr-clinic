@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#143a5c">
+<title>VLR Clinic</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="VLR Clinic">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Slab;src:url(slab.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light;--hide:#143a5c;--hide2:#1e5080;--thread:#8fd0f5;--bench:#e4eaef;--paper:#fff;--ink:#1f1a17;--soft:#5f5a55;--line:#cfd3ca;--edge:#8d9186;--moss:#1a5487;--moss2:#e9f2fa;--yes:#2f6b2f;--red:#a3271c;
+--seam:repeating-linear-gradient(90deg,var(--thread) 0 9px,transparent 9px 15px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bench);color:var(--ink);font:17px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding-bottom:calc(112px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+h1,h2,.num{font-family:Slab,Georgia,serif;font-weight:600;margin:0;line-height:1.15}
+button,.btn{font:600 17px/1.2 -apple-system,system-ui,"Segoe UI",sans-serif;min-height:52px;border-radius:10px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);padding:8px 16px;cursor:pointer;transition:transform .12s,background-color .12s}
+button:active,.btn:active{transform:scale(.97)}
+button:disabled{opacity:.55}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}
+:focus-visible,.btn:focus-within{outline:3px solid var(--thread);outline-offset:2px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:11px 12px;min-height:52px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0}
+label,.lab{display:block;font-size:15px;color:var(--soft)}
+/* leather header with one stitched seam */
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--hide2),var(--hide));color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 17px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--seam)}
+.bar1,#visitline{max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;white-space:nowrap}
+.patch{width:28px;height:28px;margin-right:9px;vertical-align:-7px}
+#ver{font:400 14px/1 -apple-system,system-ui,"Segoe UI",sans-serif;color:#dbe8f2}
+#state{white-space:nowrap;min-height:44px;font-size:15px;padding:0 14px;border-radius:99px;border:1px solid #5d88ab;background:transparent;color:#fff}
+#state.wait{background:var(--thread);border-color:var(--thread);color:var(--hide)}
+#visitline{margin-top:0;font-size:15px;color:#dbe8f2}
+#visitline span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vedit{min-height:44px;font-size:15px;padding:0 0 0 12px;border:0;background:none;color:var(--thread);white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:16px 12px}
+.sheet{background:var(--paper);border-radius:6px;box-shadow:0 1px 0 #b9beb3,0 8px 24px -16px #143a5c80;margin-bottom:24px}
+.sheet>section,.pad{padding:24px 16px}
+.sheet>section+section{border-top:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h2{font-size:23px}
+.ok{font-size:15px;color:var(--soft)}
+.ok.done{color:var(--moss);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.main{background:var(--moss);border-color:var(--moss);color:#fff}
+.big{min-height:84px;font-size:20px;width:100%}
+.big svg,.add svg{width:28px;height:28px;flex:none}
+#tagbox.has .big{min-height:52px;font-size:17px;background:var(--paper);color:var(--moss)}
+#tagimg{width:100%;max-height:220px;object-fit:contain;background:var(--bench);border-radius:8px;margin-bottom:12px;display:block}
+.say{font-size:15px;color:var(--soft);margin:12px 0}
+.say.bad{color:var(--red);font-weight:600}
+#nums{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#nums button{min-height:44px;padding:6px 14px}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.picks button{position:relative;text-align:left;font-size:16px;min-height:62px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.picks small{font-size:14px;font-weight:400;color:var(--soft);flex:none}
+/* a chosen button turns to leather, stitched around the edge */
+.picks button[aria-pressed=true]{background:var(--hide);border-color:var(--hide);color:#fff}
+.picks button[aria-pressed=true]::after{content:"";position:absolute;inset:4px;border:1.5px dashed var(--thread);border-radius:6px;pointer-events:none}
+.picks button[aria-pressed=true] small{color:#dbe8f2}
+.under{margin-top:14px}
+#res button{min-height:84px;font-size:21px;justify-content:center;border-width:2px}
+#res button[data-r=Approved]{color:var(--yes);border-color:var(--yes)}#res button[data-r=Rejected]{color:var(--red);border-color:var(--red)}
+#res button[data-r=Approved][aria-pressed=true]{background:var(--yes);color:#fff}#res button[data-r=Rejected][aria-pressed=true]{background:var(--red);color:#fff}
+#res button[aria-pressed=true]::after{border-color:#fff}
+#photoId{text-transform:uppercase}#photoId::placeholder{text-transform:none}.two label{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}
+h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
+#idpick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}#idpick button{min-height:44px;padding:6px 14px}
+#sum table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}#sum th{font-size:14px;font-weight:600;color:var(--soft);text-align:right;padding:4px 0 6px 6px}#sum td{padding:8px 0 8px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}#sum th:first-child,#sum td:first-child{text-align:left;padding-left:0}
+#shots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.th{position:relative;aspect-ratio:1}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.th button{position:absolute;top:-8px;right:-8px;width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.th button::before{content:"×";width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #fff;font-size:20px;line-height:23px;text-align:center}
+.add{aspect-ratio:1;min-height:0;padding:0;border:2px dashed var(--edge);background:var(--moss2);color:var(--moss);border-radius:8px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.dock div{max-width:536px;margin:auto;display:flex;gap:10px}
+.dock .main{flex:1;font-size:20px;min-height:58px}
+#sum{margin:0 0 8px;font-size:15px;color:var(--soft)}
+.row{display:flex;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row>div{flex:1;min-width:0}.row b{display:block}.row small{display:block;color:var(--soft);font-size:15px}
+.row button{min-height:44px;font-size:15px;padding:6px 14px}
+.tag{font-size:15px;font-weight:600;white-space:nowrap;color:var(--moss)}.tag.w{color:#7a4b00}
+.foot{text-align:center;padding:0 0 12px}
+.foot button{font-size:15px;min-height:44px;background:none}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:536px;margin:auto;background:var(--hide);color:#fff;border-radius:10px;padding:15px 16px;z-index:9;font-weight:600;border-left:5px solid var(--thread)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar1"><h1><svg class="patch" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 2h6a2 2 0 0 1 2 2v7h7a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-7v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-7H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h7V4a2 2 0 0 1 2-2z" fill="#c48a4b"/><path d="M13.5 4.5h5v9h9v5h-9v9h-5v-9h-9v-5h9z" fill="none" stroke="#fff1d6" stroke-width="1.3" stroke-dasharray="2.4 1.8"/></svg>VLR Clinic <span id="ver"></span></h1><button id="state" type="button">Starting</button></div>
+  <div id="visitline" hidden><span id="v1"></span><button type="button" id="vedit">Change clinic</button></div>
+</header>
+<main>
+
+<div class="sheet pad" id="connect" hidden>
+  <h2>Connect this phone</h2>
+  <p class="say" id="inst" hidden>First add this page to the Home Screen: tap Share, then Add to Home Screen. Then open the blue VLR Clinic icon and connect there.</p>
+  <label class="under">Phone setup key<textarea id="key" rows="4" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/…"></textarea></label>
+  <button type="button" class="main under" id="join" style="width:100%">Connect</button>
+  <p class="say" id="joinmsg" role="status">Paste the key from the office. You need signal for this step only.</p>
+</div>
+
+<div id="work" hidden>
+<div class="sheet pad" id="visit" hidden>
+  <h2>Where is the clinic?</h2>
+  <p class="say">Choose the client on each piece, so one clinic can cover all of them.</p>
+  <label>Location<select id="loc"></select></label>
+  <label id="locolab" class="under" hidden>Location name<input id="loco"></label>
+  <label class="under">Date<input type="date" id="date"></label>
+  <button type="button" class="main under" id="vdone" style="width:100%">Start this clinic</button>
+  <p class="say bad" id="vmsg" role="alert" hidden></p>
+</div>
+
+<div class="sheet" id="piece" hidden>
+<section id="tagbox">
+  <div class="top"><h2 id="ptitle">Tag</h2><span class="ok" id="k1"></span></div>
+  <img id="tagimg" alt="Tag photo" hidden>
+  <label class="btn main big"><input type="file" id="tag" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="tagtxt">Photograph the tag</span></label>
+  <p class="say" id="ocr" role="status"></p>
+  <div id="nums"></div>
+  <div class="two">
+    <label>Card #<input id="card" inputmode="numeric" autocomplete="off"></label>
+    <label>SKU<input id="sku" inputmode="numeric" autocomplete="off"></label>
+  </div>
+  <p class="say" id="more" hidden></p>
+  <label>Piece type<input id="item" list="items" autocapitalize="characters" autocomplete="off" autocorrect="off"></label><datalist id="items"></datalist>
+</section>
+<section id="whobox">
+  <div class="top"><h2>Client</h2><span class="ok" id="k2"></span></div>
+  <div class="picks" id="who"></div>
+  <label id="clolab" class="under" hidden>Client name<input id="clo" autocomplete="off"></label>
+</section>
+<section id="resbox">
+  <div class="top"><h2>Result</h2><span class="ok" id="k3"></span></div>
+  <div class="picks" id="res"><button type="button" data-r="Approved">Approved</button><button type="button" data-r="Rejected">Rejected</button></div>
+</section>
+<section id="whybox" hidden>
+  <div class="top"><h2>Why rejected?</h2><span class="ok" id="k5"></span></div>
+  <div id="why"></div>
+</section>
+<section id="defbox" hidden>
+  <div class="top"><h2>What is the defect?</h2><span class="ok" id="k6"></span></div>
+  <div class="picks" id="defs"></div>
+  <label class="under">Other defect<input id="other" placeholder="Example: motor cover missing" autocomplete="off"></label>
+</section>
+<section id="formbox">
+  <div class="top"><h2>Macy's details</h2><span class="ok" id="k7"></span></div>
+  <label>Photo ID<input id="photoId" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Example: JK2172LL"></label>
+  <div id="idpick"></div>
+  <div class="two under" style="margin-bottom:0">
+    <label>ODD (delivered)<input type="date" id="odd"></label>
+    <label>RTN (returned)<input type="date" id="rtn"></label>
+  </div>
+</section>
+<section>
+  <div class="top"><h2>Clinic photos</h2><span class="ok" id="k4"></span></div>
+  <div id="shots"></div>
+  <label class="under">Notes to the office<input id="notes" autocomplete="off"></label>
+</section>
+</div>
+
+<div class="sheet pad"><div class="top" style="margin-bottom:6px"><h2>Clinic count</h2></div><div id="sum"></div><div class="top" style="margin:24px 0 6px"><h2>Pieces on this phone</h2></div><p class="say" id="logmsg" style="margin-top:0"></p><div id="log"></div></div>
+<div class="foot"><p class="say" id="ready"></p><button type="button" id="again">Update lists</button></div>
+</div>
+</main>
+<div class="dock" id="bar" hidden><div><button type="button" id="clear">Clear</button><button type="button" class="main" id="save">Send piece</button></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const VERSION='1.0'; // raise this and the number in sw.js together, every time the app changes
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const us=s=>{const[y,m,d]=s.split('-');return +m+'/'+ +d+'/'+y};
+
+/* ---------- storage on the phone ---------- */
+let dbp;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('vlr-clinic',1);r.onupgradeneeded=()=>{r.result.createObjectStore('pieces',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}}));
+const run=async(store,mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error||new Error('Storage failed'))})};
+const kv=k=>run('kv','readonly',s=>s.get(k)),setKv=(k,v)=>run('kv','readwrite',s=>s.put(v,k));
+const allPieces=()=>run('pieces','readonly',s=>s.getAll()),getPiece=id=>run('pieces','readonly',s=>s.get(id));
+const putPiece=p=>run('pieces','readwrite',s=>s.put(p)),delPiece=id=>run('pieces','readwrite',s=>s.delete(id));
+
+const FIELDS=['card','sku','item','other','notes','clo','photoId','odd','rtn'];
+let conn=null,cfg=null,visit=null;       // key, lists from the office, current visit
+let who='',result='',why='',defs=new Set(),tagPhoto='',shots=[],extra={},autoWho=false,idWays=[],editing=null,saving=false,ocrRun=0,pieceRun=0;
+
+/* The rest of the tag is saved for the office's records. Nobody has to type or check it. */
+const EXTRA=['vend','dept','style','finish','color','tagDate'];
+function showMore(){const t=[['vend','Vendor '],['style','Style '],['finish',''],['color','']].filter(x=>extra[x[0]]).map(x=>x[1]+extra[x[0]]).join(', ');$('more').hidden=!t;$('more').textContent=t?'Also saved: '+t:''}
+let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3500)};
+
+/* ---------- talking to the office ---------- */
+async function call(body,c=conn){
+  const stop=new AbortController(),t=setTimeout(()=>stop.abort(),120000);
+  try{
+    const r=await fetch(c.url,{method:'POST',body:JSON.stringify({...body,app:'clinic',code:c.code}),signal:stop.signal}); // plain-text body keeps Google from rejecting it
+    const txt=await r.text();
+    try{return JSON.parse(txt)}catch(e){return{ok:false,error:'The office script did not answer correctly. Check that it is deployed for "Anyone".'}}
+  }finally{clearTimeout(t)}
+}
+let sending=false,lastErr='',againSoon=false;
+async function sync(loud){
+  if(!conn)return;
+  if(sending){againSoon=true;return}
+  sending=true;lastErr='';let n=0;
+  try{
+    const todo=(await allPieces()).filter(p=>!p.sent&&p.id!==editing).sort((a,b)=>a.made-b.made);
+    for(const p of todo){
+      state(todo.length-n);
+      if(p.id===editing)continue;
+      busyId=p.id;let r;
+      try{r=await call({action:'piece',piece:p})}catch(e){lastErr='net';break}
+      finally{busyId=null}
+      if(!r.ok){lastErr=r.error;if(r.error==='key')break;await putPiece({...p,error:r.error});continue}
+      // The office confirmed it, so the photos can leave the phone.
+      await putPiece({...p,sent:Date.now(),tagPhoto:'',photos:[],error:''});n++;
+      await list();
+    }
+  }catch(e){lastErr=String(e&&e.message||e)}
+  finally{sending=false}
+  await list();
+  if(n)toast(n===1?'1 piece sent to the office':n+' pieces sent to the office');
+  else if(loud&&lastErr)toast(lastErr==='net'?'No signal yet. Pieces are safe on this phone.':lastErr==='key'?'The setup key was replaced. Ask the office for the new one.':lastErr);
+  if(againSoon){againSoon=false;sync()}
+}
+let busyId=null,waiting=0;
+function state(sendingN){
+  const s=$('state');
+  if(!conn){s.textContent='Not connected';s.className='';return}
+  s.className=waiting?'wait':'';
+  s.textContent=sendingN?'Sending '+sendingN+'…':waiting?waiting+' waiting':'All sent';
+}
+async function list(){
+  const ps=(await allPieces()).sort((a,b)=>b.made-a.made);
+  for(const p of ps)if(p.sent&&Date.now()-p.sent>14*864e5)await delPiece(p.id);
+  waiting=ps.filter(p=>!p.sent).length;state();
+  $('logmsg').textContent=!ps.length?'Nothing yet.':lastErr==='key'?'The setup key was replaced. Ask the office for the new one.':waiting?waiting+' waiting. They send by themselves when there is signal and this app is open. To send now, tap the light blue button at the top.':'Everything here has reached the office.';
+  const day=visit?visit.date:ymd(),n={},all={i:0,a:0};
+  ps.filter(p=>p.date===day&&(!visit||p.location===visit.loc)).forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++}});
+  const line=([k,c])=>`<tr><td>${esc(k)}</td><td>${c.i}</td><td>${c.a}</td><td>${c.i-c.a}</td></tr>`,rows=Object.entries(n).sort();
+  $('sum').innerHTML=rows.length?`<p class="say" style="margin-top:0">${esc((visit?visit.loc+', ':'')+us(day))}</p><table><tr><th>Client</th><th>Inspected</th><th>Approved</th><th>Rejected</th></tr>${rows.map(line).join('')}${rows.length>1?line(['All clients',all]).replace('<tr>','<tr style="font-weight:600">'):''}</table>`:'<p class="say" style="margin:0">No pieces yet for this clinic.</p>';
+  $('log').innerHTML=ps.slice(0,60).map(p=>`<div class="row"><div><b>${esc(p.client)}</b><small>Card ${esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.photoId&&p.odd&&p.rtn?'':'<small>Photo ID, ODD or RTN is blank</small>'}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}</div>${p.sent?'<span class="tag">Sent ✓</span>':`<button type="button" data-edit="${esc(p.id)}">Fix</button><span class="tag w">Waiting</span>`}</div>`).join('');
+}
+$('state').onclick=()=>{if(conn){toast(waiting?'Sending…':'Nothing is waiting');sync(true)}};
+$('log').onclick=async e=>{const b=e.target.closest('[data-edit]');if(!b)return;
+  if(busyId===b.dataset.edit){toast('That piece is being sent right now');return}
+  if(dirty()&&!confirm('Drop the piece you are working on?'))return;
+  const p=await getPiece(b.dataset.edit);if(!p||p.sent)return;
+  editing=p.id;visit={date:p.date,loc:p.location};showVisit();
+  resetPiece(true);setWho(p.client);result=p.status;why=p.reason;defs=new Set(p.defs);tagPhoto=p.tagPhoto;shots=[...p.photos];extra={...p.extra};showMore();
+  for(const k of['card','sku','item','other','notes','photoId','odd','rtn'])$(k).value=p[k];
+  drawWho();drawResult();drawShots();showTag();keep();$('ptitle').textContent='Fix this piece';$('clear').textContent='Delete';scrollTo(0,0)};
+
+/* ---------- connect ---------- */
+$('join').onclick=async()=>{
+  const m=$('joinmsg'),k=$('key').value.trim().replace(/\s+/g,''),x=/^(https:\/\/script\.google\.com\/[^#]+\/exec)#([A-Za-z0-9]{16,64})$/.exec(k);
+  m.className='say';
+  if(!x){m.className='say bad';m.textContent='That does not look like the whole key. Copy all of it and paste again.';return}
+  $('join').disabled=true;m.textContent='Connecting…';
+  try{const c={url:x[1],code:x[2]},r=await call({action:'settings'},c);
+    if(!r.ok)throw new Error(r.error==='key'?'The office did not accept this key. Ask for a new one.':r.error);
+    if(!r.settings||r.settings.kind!=='clinic')throw new Error('That key is for the repairs app. Ask the office for the VLR Clinic key.');
+    conn=c;cfg=r.settings;await setKv('conn',conn);await setKv('cfg',cfg);$('key').value='';open();sync()}
+  catch(e){m.className='say bad';m.textContent=e.name==='AbortError'||e instanceof TypeError?'Could not reach the office. Check your signal and try again.':e.message}
+  finally{$('join').disabled=false}
+};
+async function refresh(loud){
+  try{const r=await call({action:'settings'});
+    if(r.ok){cfg=r.settings;await setKv('cfg',cfg);fillLists();if(!dirty())drawResult();if(loud)toast('Lists are up to date')}
+    else if(r.error==='key'){lastErr='key';$('connect').hidden=false;if(loud)toast('The setup key was replaced')}
+    else if(loud)toast(r.error)}
+  catch(e){if(loud)toast('No signal. Using the lists already on this phone.')}
+}
+$('again').onclick=()=>{refresh(true);navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})};
+
+/* ---------- visit ---------- */
+function fillLists(){
+  const keep=$('loc').value;
+  $('loc').innerHTML='<option value="">Choose location</option>'+cfg.locations.map(x=>`<option>${esc(x)}</option>`).join('')+'<option value="*">Other location…</option>';
+  $('loc').value=keep;
+  $('items').innerHTML=cfg.items.map(x=>`<option value="${esc(x)}">`).join('');
+}
+function showVisit(edit){
+  const on=!!visit&&!edit;
+  $('visit').hidden=on;$('visitline').hidden=!on;$('piece').hidden=!on;$('bar').hidden=!on;
+  if(on){$('v1').textContent=visit.loc+(visit.date===ymd()?'':', '+us(visit.date));return}
+  $('date').value=visit?visit.date:ymd();
+  if(visit){$('loc').value=cfg.locations.includes(visit.loc)?visit.loc:'*';$('loco').value=visit.loc}
+  $('locolab').hidden=$('loc').value!=='*';
+}
+$('loc').onchange=()=>{$('locolab').hidden=$('loc').value!=='*';if(!$('locolab').hidden){$('loco').value='';$('loco').focus()}};
+$('vedit').onclick=()=>{showVisit(true);scrollTo(0,0)};
+$('vdone').onclick=()=>{
+  const loc=$('loc').value==='*'?$('loco').value.trim():$('loc').value,m=$('vmsg');
+  const miss=!loc?'Choose the location.':!$('date').value?'Choose the date.':'';
+  m.textContent=miss;m.hidden=!miss;if(miss)return;
+  visit={date:$('date').value,loc};setKv('visit',visit);showVisit();list();scrollTo(0,0);
+};
+
+/* ---------- piece ---------- */
+/* The client belongs to the piece and always starts empty, because pieces come in random order. */
+const client=()=>who==='*'?$('clo').value.trim():who;
+function setWho(name){who=!name?'':cfg.clients.includes(name)?name:'*';$('clo').value=who==='*'?name:''}
+function drawWho(){$('who').innerHTML=[...cfg.clients.map(c=>[c,c]),['*','Other…']].map(([v,t])=>`<button type="button" data-w="${esc(v)}" aria-pressed="${who===v}">${esc(t)}</button>`).join('');$('clolab').hidden=who!=='*'}
+$('who').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;autoWho=false;who=who===b.dataset.w?'':b.dataset.w;drawWho();if(who==='*')$('clo').focus()};
+/* Approved asks for the defect. Rejected asks for the reason. Only the one that applies is sent. */
+function drawResult(){
+  for(const b of $('res').children)b.setAttribute('aria-pressed',b.dataset.r===result);
+  $('whybox').hidden=result!=='Rejected';$('defbox').hidden=result!=='Approved';
+  const g={},list=why&&!cfg.reasons.includes(why)?[...cfg.reasons,why]:cfg.reasons;list.forEach(x=>{const i=x.indexOf('|'),k=i<0?'Other':x.slice(0,i).trim();(g[k]=g[k]||[]).push([x,i<0?x:x.slice(i+1).trim()])});
+  $('why').innerHTML=Object.entries(g).map(([k,l])=>`<h3>${esc(k)}</h3><div class="picks">${l.map(([v,s])=>`<button type="button" data-y="${esc(v)}" aria-pressed="${why===v}">${esc(s)}</button>`).join('')}</div>`).join('');
+  $('defs').innerHTML=[...new Set([...cfg.defects,...defs])].map(d=>`<button type="button" data-d="${esc(d)}" aria-pressed="${defs.has(d)}">${esc(d)}</button>`).join('');
+}
+/* A Photo ID is letters, the last 4 of the card #, then letters. After the first one is typed, the same letters are offered as a button. */
+function drawIds(){const c=$('card').value.trim(),v=$('photoId').value.trim();
+  $('idpick').innerHTML=/^\d{8}$/.test(c)&&!v?idWays.map(w=>w[0]+c.slice(-4)+w[1]).map(x=>`<button type="button" data-i="${esc(x)}">${esc(x)}</button>`).join(''):''}
+$('idpick').onclick=e=>{const b=e.target.closest('[data-i]');if(b)$('photoId').value=b.dataset.i};
+function learnId(id,card){const m=/^([A-Z]{1,4})\d{4}([A-Z]{1,4})$/.exec(id);if(!m||id.slice(m[1].length,-m[2].length)!==card.slice(-4))return;
+  idWays=[[m[1],m[2]],...idWays.filter(w=>w[0]!==m[1]||w[1]!==m[2])].slice(0,4);setKv('idWays',idWays).catch(()=>{})}
+function marks(){
+  const m=(id,ok,yes,no)=>{$(id).textContent=ok?yes:no;$(id).className='ok'+(ok?' done':'')};
+  m('k1',$('card').value.trim()||$('sku').value.trim(),'Done ✓','Card # or SKU needed');m('k2',client(),'Done ✓','Choose one');
+  m('k3',result,'Done ✓','Tap one');m('k5',why,'Done ✓','Tap one');m('k6',defs.size||$('other').value.trim(),'Done ✓','Tap all that apply');
+  const n=['photoId','odd','rtn'].filter(k=>$(k).value).length;m('k7',n===3,'Done ✓',n+' of 3 filled in');
+  m('k4',shots.length,shots.length+' of 4','Optional, up to 4');$('tagbox').classList.toggle('has',!!tagPhoto);drawIds();
+}
+$('res').onclick=e=>{const b=e.target.closest('[data-r]');if(b){result=b.dataset.r;drawResult()}};
+$('why').onclick=e=>{const b=e.target.closest('[data-y]');if(b){why=why===b.dataset.y?'':b.dataset.y;drawResult()}};
+$('defs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;defs.has(d)?defs.delete(d):defs.add(d);b.setAttribute('aria-pressed',defs.has(d))};
+const dirty=()=>!!(tagPhoto||who||shots.length||result||$('card').value||$('sku').value||$('photoId').value||$('odd').value||$('rtn').value);
+function showTag(){$('tagimg').hidden=!tagPhoto;if(tagPhoto)$('tagimg').src=tagPhoto;else $('tagimg').removeAttribute('src');$('tagtxt').textContent=tagPhoto?'Retake the tag photo':'Photograph the tag'}
+function drawShots(){$('shots').innerHTML=shots.map((s,i)=>`<div class="th"><img src="${s}" alt="Clinic photo ${i+1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i+1}"></button></div>`).join('')+(shots.length<4?'<label class="btn add" aria-label="Add a clinic photo"><input type="file" id="shot" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>':'')}
+function say(t,bad){$('ocr').textContent=t;$('ocr').className='say'+(bad?' bad':'')}
+function resetPiece(keepEdit){
+  ocrRun++;pieceRun++;if(!keepEdit)editing=null;who='';result='';why='';defs=new Set();tagPhoto='';shots=[];extra={};autoWho=false;showMore();
+  for(const k of FIELDS)$(k).value='';
+  $('nums').innerHTML='';say('Get the whole tag in the picture, barcode included.');$('ptitle').textContent='Tag';$('clear').textContent='Clear';
+  drawWho();drawResult();drawShots();showTag();keep();
+}
+/* The piece being typed survives if the iPhone closes the app (this can happen while the camera is open). */
+let keepT;
+function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,who,result,why,defs:[...defs],tagPhoto,shots,extra,autoWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
+async function restore(){
+  const d=await kv('draft');if(!d||!d.visit)return;
+  if(d.editing){const p=await getPiece(d.editing);if(!p||p.sent)return}
+  visit=d.visit;showVisit();resetPiece();editing=d.editing;who=d.who||'';result=d.result||'';why=d.why||'';defs=new Set(d.defs);tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;showMore();
+  FIELDS.forEach((k,i)=>$(k).value=d.f[i]||'');drawWho();drawResult();drawShots();showTag();keep();
+  if(editing){$('ptitle').textContent='Fix this piece';$('clear').textContent='Delete'}
+}
+$('piece').addEventListener('input',()=>keep());$('piece').addEventListener('click',()=>keep());
+$('clear').onclick=async()=>{
+  if(editing){if(!confirm('Delete this waiting piece from the phone? It has not reached the office.'))return;await delPiece(editing);resetPiece();list();return}
+  if(!dirty()||confirm('Clear this piece?'))resetPiece();
+};
+$('save').onclick=async()=>{
+  if(saving)return;
+  const need=(t,id)=>{toast(t);$(id).scrollIntoView({block:id==='card'?'center':'start'});if(id!=='card')scrollBy(0,-130)};
+  if(!$('card').value.trim()&&!$('sku').value.trim())return need('Enter the card # or SKU','card');
+  if(!client())return need('Choose the client for this piece','whobox');
+  if(!result)return need('Tap Approved or Rejected','resbox');
+  if(result==='Rejected'&&!why)return need('Tap the reason it was rejected','whybox');
+  if(result==='Approved'&&!defs.size&&!$('other').value.trim())return need('Tap the defect','defbox');
+  const cn=$('card').value.trim(),sn=$('sku').value.trim();
+  if(cn&&!/^7\d{7}$/.test(cn)&&!confirm('Card # '+cn+' does not look right. Card numbers have 8 digits and start with 7. Send it anyway?'))return need('Check the card # against the tag','card');
+  if(sn&&!/^\d{7}$/.test(sn)&&!confirm('SKU '+sn+' does not look right. SKUs have 7 digits. Send it anyway?'))return need('Check the SKU against the tag','card');
+  saving=true;$('save').disabled=true;
+  try{
+    const old=editing?await getPiece(editing):null,card=$('card').value.trim();
+    if(!old&&card&&(await allPieces()).some(p=>p.card===card&&p.date===visit.date)&&!confirm('Card '+card+' is already in this clinic. Send it again?'))return;
+    const rej=result==='Rejected',other=rej?'':$('other').value.trim();
+    const p={id:old?old.id:uid(),made:old?old.made:Date.now(),date:visit.date,client:client(),location:visit.loc,card,sku:$('sku').value.trim(),item:$('item').value.trim().toUpperCase(),
+      status:result,reason:rej?why:'',defs:rej?[]:[...defs],other,defect:rej?'':[...defs,other].filter(Boolean).join(', '),notes:$('notes').value.trim(),
+      photoId:$('photoId').value.trim().toUpperCase(),odd:$('odd').value,rtn:$('rtn').value,extra,tagPhoto,photos:shots,sent:0,error:''};
+    p.label=rej?why.replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', '):p.defect;learnId(p.photoId,card);
+    const name=p.client;await putPiece(p);     // saved on the phone first, always
+    resetPiece();await list();scrollTo(0,0);toast(name+' piece saved. Ready for the next one.');sync();
+  }catch(e){toast('The phone could not save this piece: '+(e.message||e))}
+  finally{saving=false;$('save').disabled=false}
+};
+
+/* ---------- photos and tag reading, all on the phone ---------- */
+function loadImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{ok(i);setTimeout(()=>URL.revokeObjectURL(u),1000)};i.onerror=()=>no(new Error('Could not open the photo'));i.src=u})}
+function draw(i,max,grow){let s=max/Math.max(i.naturalWidth,i.naturalHeight);if(!grow)s=Math.min(1,s);const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);{const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height)}return c}
+const small=(i,max=1400,q=.72)=>draw(i,max).toDataURL('image/jpeg',q);
+function sharpen(c){ // gray with stretched contrast reads better
+  const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,h=new Uint32Array(256),n=p.length/4;
+  for(let i=0;i<p.length;i+=4){const v=(p[i]*.299+p[i+1]*.587+p[i+2]*.114)|0;p[i]=v;h[v]++}
+  let lo=0,hi=255,a=0;for(a=0;lo<255&&(a+=h[lo])<n*.01;)lo++;for(a=0;hi>0&&(a+=h[hi])<n*.01;)hi--;
+  const k=255/Math.max(1,hi-lo);for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=Math.max(0,Math.min(255,(p[i]-lo)*k));
+  x.putImageData(d,0,0);return c}
+const here=f=>new URL(f,location.href).href;
+const loadJs=(src,ready)=>ready()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.append(s)});
+
+/* 1. The barcode: 8-digit card number, 1 digit, 7-digit SKU. The labels use Code 128. The paper forms use Interleaved 2 of 5. */
+let barReady;
+function getBar(){
+  return barReady||(barReady=(async()=>{await loadJs('zxing.js',()=>window.ZXingWASM);
+    ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?here('zxing_reader.wasm'):pre+p}})})().catch(e=>{barReady=null;throw e}));
+}
+async function readBar(c){
+  await getBar();
+  const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+  for(const r of await ZXingWASM.readBarcodes(d,{formats:['Code128','ITF'],tryHarder:true,tryRotate:true,tryInvert:false,maxNumberOfSymbols:6})){
+    const m=/^(\d{8})\d(\d{7})$/.exec(r.text);if(r.isValid!==false&&m)return{card:m[1],sku:m[2],at:r.position,paper:/ITF|2of5/i.test(r.format)};
+  }
+  return null;
+}
+/* Shiny plastic: keep only thin dark lines, then smear along them, so a streak of glare no longer cuts the barcode. */
+function deglare(c,smear){
+  const w=c.width,h=c.height,x=c.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,w,h),p=d.data,n=w*h,g=new Uint8Array(n),K=15;
+  for(let i=0;i<n;i++)g[i]=(p[i*4]*77+p[i*4+1]*150+p[i*4+2]*29)>>8;
+  const slide=(src,max)=>{const o=new Uint8Array(n),q=new Int32Array(h);
+    for(let a=0;a<w;a++){let s=0,e=0;for(let y=0;y<h+K;y++){if(y<h){const v=src[y*w+a];while(e>s&&(max?src[q[e-1]*w+a]<=v:src[q[e-1]*w+a]>=v))e--;q[e++]=y}
+      if(y>=K){while(q[s]<y-2*K)s++;o[(y-K)*w+a]=src[q[s]*w+a]}}}return o};
+  const close=slide(slide(g,true),false),o=document.createElement('canvas');o.width=w;o.height=h;let top=1;
+  for(let i=0;i<n;i++){g[i]=close[i]-g[i];if(g[i]>top)top=g[i]}
+  const R=smear>>1;
+  for(let y=0;y<h;y++){let s=0,b=y*w;for(let a=0;a<R&&a<w;a++)s+=g[b+a];
+    for(let a=0;a<w;a++){if(a+R<w)s+=g[b+a+R];if(a-R-1>=0)s-=g[b+a-R-1];const v=255-Math.min(255,s/(2*R+1)*1.6*255/top),k=(b+a)*4;p[k]=p[k+1]=p[k+2]=v;p[k+3]=255}}
+  o.getContext('2d',{willReadFrequently:true}).putImageData(d,0,0);return o}
+/* Two separate looks must give the same number before it is trusted. */
+async function findBar(i){
+  const long=Math.max(i.naturalWidth,i.naturalHeight),at=max=>draw(i,max,long<1700),base=at(2200),votes={};
+  const vote=(b,c)=>{if(!b)return null;const k=b.card+b.sku,v=votes[k]||(votes[k]={...b,c,n:0});v.n++;return v.n>1?v:null};
+  for(const t of[()=>base,()=>at(1500),()=>at(1800),()=>long>2600?at(3400):null,()=>turn(base,8),()=>turn(base,-8),()=>turn(base,20),()=>turn(base,-20)]){
+    const c=t();if(!c)continue;const v=vote(await readBar(c),c);if(v)return{...v,sure:true};
+    if(!Object.keys(votes).length&&t.toString().includes(',-8)'))break}
+  if(!Object.keys(votes).length){
+    const mid=at(1600);for(const q of[0,90])for(const a of q?[0,-8,8]:[0,-6,6,-12,12]){const c=turn(mid,q+a);for(const s of[25,49]){const v=vote(await readBar(deglare(c,s)),c);if(v)return{...v,sure:true}}}
+    for(const a of[20,-20]){const c=turn(base,a),v=vote(await readBar(c),c);if(v)return{...v,sure:true}}
+  }
+  const l=Object.values(votes);return l.length===1?{...l[0],sure:false}:null;
+}
+/* Finds which way the printed lines run, from the bars themselves. Returns the barcode's corner and two arrows, one barcode length each. */
+function frame(c,b){
+  const mid=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2}),A=mid(b.at.topLeft,b.at.bottomLeft),Z=mid(b.at.topRight,b.at.bottomRight);
+  const vx=Z.x-A.x,vy=Z.y-A.y,L=Math.hypot(vx,vy),ux=vx/L,uy=vy/L,px=-uy,py=ux,N=260,E=26,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height),W=c.width,H=c.height;
+  const line=(s,sh,ext)=>{const o=new Float32Array(N+2*ext);for(let k=-ext;k<N+ext;k++){const t=(k+.5)/N*L+sh,x=Math.round(A.x+ux*t+px*s),y=Math.round(A.y+uy*t+py*s);o[k+ext]=x<0||y<0||x>=W||y>=H?-1:d.data[(y*W+x)*4+1]}return o};
+  const ref=line(0,0,0);
+  const corr=(a,off)=>{let sa=0,sr=0,n=0;for(let k=0;k<N;k++){const v=a[k+off];if(v<0)return 0;sa+=v;sr+=ref[k];n++}sa/=n;sr/=n;let x=0,y=0,z=0;for(let k=0;k<N;k++){const p=a[k+off]-sa,q=ref[k]-sr;x+=p*q;y+=p*p;z+=q*q}return x/Math.sqrt(y*z+1)};
+  const pts=[[0,0]],walk=dir=>{let sh=0,miss=0,last=0;for(let s=1;s<80;s++){const off=dir*s*.01*L,a=line(off,sh,E);let best=0,bi=0;for(let k=E-5;k<=E+5;k++){const v=corr(a,k);if(v>best){best=v;bi=k}}
+    if(best>.45){sh+=(bi-E)/N*L;pts.push([off,sh]);last=off;miss=0}else if(++miss>6)break}return last};
+  const lo=walk(-1),hi=walk(1);
+  // slope of the bars, by least squares
+  let sx=0,sy=0,xx=0,xy=0;for(const[a,s]of pts){sx+=a;sy+=s;xx+=a*a;xy+=a*s}const n=pts.length,den=n*xx-sx*sx,m=den>1?(n*xy-sx*sy)/den:0,k0=(sy-m*sx)/n;
+  const P=(t,s)=>({x:A.x+ux*(t+k0+m*s)+px*s,y:A.y+uy*(t+k0+m*s)+py*s}),bx=px+ux*m,by=py+uy*m; // (bx,by) runs along the bars
+  const bb=bx*bx+by*by,q=(vx*bx+vy*by)/bb,wx=vx-q*bx,wy=vy-q*by,m0=P(L/2,lo); // (wx,wy) is the code's length, square to the bars
+  // Labels: the code reads from the bottom up and the bars run left to right. Paper: the code reads left to right.
+  return b.paper?{o:{x:m0.x-wx/2,y:m0.y-wy/2},r:{x:wx,y:wy},d:{x:bx*L,y:by*L},tall:(hi-lo)/L}:{o:{x:m0.x+wx/2,y:m0.y+wy/2},r:{x:bx*L,y:by*L},d:{x:-wx,y:-wy},tall:(hi-lo)/L};
+}
+/* Cuts out one printed box, straightened. Units are barcode lengths from the barcode's top left corner. "wide" stretches narrow print. */
+function field(c,f,x0,y0,x1,y1,wide=1,H=110){
+  const L=Math.hypot(f.d.x,f.d.y),k=H/(y1-y0),W=Math.round((x1-x0)*k*wide),o=document.createElement('canvas');o.width=W+40;o.height=H+40;
+  const g=o.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.imageSmoothingQuality='high';
+  const ox=f.o.x+f.r.x*x0+f.d.x*y0,oy=f.o.y+f.r.y*x0+f.d.y*y0,D=f.r.x*f.d.y-f.r.y*f.d.x,kx=k*wide;
+  // photo point -> tag units -> output
+  const a=f.d.y/D*kx,cc=-f.d.x/D*kx,b=-f.r.y/D*k,dd=f.r.x/D*k;
+  g.save();g.beginPath();g.rect(20,20,W,H);g.clip();g.setTransform(a,b,cc,dd,20-(a*ox+cc*oy),20-(b*ox+dd*oy));g.drawImage(c,0,0);g.restore();
+  return o;
+}
+
+/* 2. Reading the print */
+let reader;
+function getReader(){
+  return reader||(reader=(async()=>{
+    await loadJs('tesseract.min.js',()=>window.Tesseract);
+    return Tesseract.createWorker('eng',1,{workerPath:here('worker.min.js'),workerBlobURL:false,corePath:here('tesseract-core-simd-lstm.js'),langPath:here('.').replace(/\/$/,''),gzip:true,cacheMethod:'none'});
+  })().catch(e=>{reader=null;throw e}))}
+async function ocr(c,psm,chars){const w=await getReader();await w.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:chars||''});const{data}=await w.recognize(c);ocr.sure=data.confidence||0;return(data.text||'').toUpperCase()}
+function parseTag(t){
+  t=t.toUpperCase();const fix=s=>s.replace(/[OQ]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
+  const lab=re=>{const m=re.exec(t);return m?fix(m[1]):''};
+  const all=(t.match(/[A-Z0-9]+/g)||[]).filter(x=>/^\d{5,12}$/.test(x));
+  // Narrow print can split a number, such as "909932 4". Join it when that makes a full SKU or card number.
+  for(const m of t.matchAll(/(?:^|[^\d\/])(\d{4,7}) (\d{1,4})(?![\d\/])/g)){const n=m[1]+m[2];if(n.length===7||n.length===8)all.unshift(n)}
+  const nums=[...new Set(all)];
+  const card=lab(/CARD\s*(?:#|NO\.?|NBR|NUMBER)?\s*[:#.]?\s*(\d[\dOQILSB]{7})(?![\dA-Z])/)||nums.find(n=>n.length===8)||'';
+  const sku=lab(/SKU\s*(?:#|NO\.?)?\s*[:#.]?\s*(\d[\dOQILSB]{6})(?![\dA-Z])/)||nums.find(n=>n.length===7&&n!==card)||'';
+  const item=[...cfg.items].sort((a,b)=>b.length-a.length).find(k=>new RegExp('(^|[^A-Z])'+k.replace(/[^A-Z0-9 ]/g,'')+'([^A-Z]|$)').test(t))||'';
+  return{card,sku,item,nums}}
+function widen(i,max,k){const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s*k);c.height=Math.round(i.naturalHeight*s);c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0,c.width,c.height);return c}
+function turn(c,deg){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d',{willReadFrequently:true});g.translate(c.width/2,c.height/2);g.rotate(deg*Math.PI/180);g.drawImage(c,-c.width/2,-c.height/2);return o}
+/* Turns the grey, uneven paper pure white, so its edges are not mistaken for letters. */
+function whiten(o){
+  const w=o.width,h=o.height,x=o.getContext('2d'),d=x.getImageData(0,0,w,h),p=d.data,B=Math.max(24,h>>1),nx=Math.max(1,Math.round(w/B)),ny=Math.max(1,Math.round(h/B)),bg=new Float32Array(nx*ny);
+  for(let i=0;i<p.length;i+=4)p[i]=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const t=new Uint32Array(256);let n=0;
+    for(let y=j*h/ny|0;y<((j+1)*h/ny|0);y++)for(let a=i*w/nx|0;a<((i+1)*w/nx|0);a++){const v=p[(y*w+a)*4];if(v<255){t[v]++;n++}}
+    let k=254,c=0;while(k>0&&(c+=t[k])<n*.35)k--;bg[j*nx+i]=n>60?k:0}
+  const all=[...bg].filter(v=>v).sort((a,b)=>a-b),md=all[all.length>>1]||200;for(let i=0;i<bg.length;i++)if(bg[i]<md*.6)bg[i]=md;
+  for(let y=0;y<h;y++){const v=Math.min(ny-1,Math.max(0,(y+.5)*ny/h-.5)),j=v|0,q=Math.min(ny-1,j+1),fy=v-j;
+    for(let a=0;a<w;a++){const u=Math.min(nx-1,Math.max(0,(a+.5)*nx/w-.5)),i=u|0,r=Math.min(nx-1,i+1),fx=u-i,b=(bg[j*nx+i]*(1-fx)+bg[j*nx+r]*fx)*(1-fy)+(bg[q*nx+i]*(1-fx)+bg[q*nx+r]*fx)*fy;
+      const k=(y*w+a)*4,z=Math.max(0,Math.min(255,(p[k]/b-.35)/.47*255));p[k]=p[k+1]=p[k+2]=z}}
+  x.putImageData(d,0,0);return o}
+/* Keeps the tallest line of print in a cut-out, so the small label above it is dropped. */
+function oneLine(o,done){
+  if(!done)whiten(o);const w=o.width,h=o.height,p=o.getContext('2d').getImageData(0,0,w,h).data,rows=[];
+  for(let y=0;y<h;y++){let n=0;for(let a=20;a<w-20;a++)if(p[(y*w+a)*4]<110)n++;rows.push(n>w*.012)}
+  let best=[0,h],bl=0,st=-1;for(let y=0;y<=h;y++){if(rows[y]&&st<0)st=y;if((!rows[y]||y===h)&&st>=0){if(y-st>bl){bl=y-st;best=[st,y]}st=-1}}
+  if(bl<h*.2)return o;
+  const a=Math.max(0,best[0]-6),z=Math.min(h,best[1]+6),c=document.createElement('canvas');c.width=w;c.height=z-a+30;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,c.height);g.drawImage(o,0,a,w,z-a,0,15,w,z-a);return c}
+/* Where the blank gap between two neighbouring boxes falls, between x0 and x1. */
+function gap(o,x0,x1,ya=20,yb=o.height-20){
+  const w=o.width,h=o.height,p=o.getContext('2d').getImageData(0,0,w,h).data;let st=-1,bl=-1,at=(x0+x1)/2;
+  for(let a=Math.round(x0);a<=x1;a++){let n=0;for(let y=ya;y<yb;y++)if(p[(y*w+a)*4]<110)n++;
+    if(n<3&&st<0)st=a;if((n>=3||a>=x1-1)&&st>=0){if(a-st>bl){bl=a-st;at=(st+a)/2}st=-1}}
+  return at}
+function part(o,a,z){const c=document.createElement('canvas');c.width=Math.round(z-a)+30;c.height=o.height;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(o,a,0,z-a,o.height,15,0,z-a,o.height);return c}
+async function words(c,psm){const w=await getReader();await w.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:''});const{data}=await w.recognize(c,{},{text:true,blocks:true});
+  const o=[];for(const b of data.blocks||[])for(const q of b.paragraphs)for(const l of q.lines)for(const x of l.words)o.push({t:x.text.toUpperCase(),x:x.bbox.x0,y:(x.bbox.y0+x.bbox.y1)/2,h:x.bbox.y1-x.bbox.y0,c:x.confidence});return o}
+const tidy=t=>t.replace(/[^A-Z0-9 .()\/-]/g,'').replace(/\s+/g,' ').replace(/^[ .\/-]+|[ .\/-]+$/g,'');
+/* Reads the same box a few slightly different ways and keeps an answer only when two of them agree. */
+async function agree(ways,ok=t=>t.length>1){
+  const n={};let sure='',top=0;const rank=()=>Object.entries(n).sort((p,q)=>q[1]-p[1]);
+  for(const w of ways){const r=await w();if(!r||!ok(r[0]))continue;const[t,c]=r;n[t]=(n[t]||0)+1;if(c>top){top=c;sure=t}
+    const k=rank();if(k[0][1]>1&&k[0][1]-(k[1]?k[1][1]:0)>1)return k[0][0]}
+  const k=rank();if(!k.length)return'';
+  if(k[0][1]>1&&(!k[1]||k[0][1]>k[1][1]))return k[0][0];
+  return k.length===1&&top>=85?sure:'';
+}
+const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-() ';
+const WAYS=(a,z)=>[[a,z,1.5,110],[a+.02,z+.01,1.8,90],[a-.02,z-.01,1.3,120],[a+.03,z+.04,1.6,80],[a-.01,z+.03,2,100],[a+.01,z-.02,1.4,75]];
+async function readRest(c,b){
+  const f=frame(c,b),o={vend:'',dept:'',style:'',item:'',finish:'',color:'',tagDate:''};
+  const day=t=>{const m=/(\d{1,2})[\/-](\d{2})[\/-](\d{2})(?!\d)/.exec(t);return m&&+m[1]>0&&+m[1]<13&&+m[2]>0&&+m[2]<32&&Math.abs(Date.now()-new Date(2000+ +m[3],m[1]-1,+m[2]))<4e10?+m[1]+'/'+ +m[2]+'/20'+m[3]:''};
+  if(b.paper){await paperTag(c,f,o,day);return o}
+  const dv=async(x0,x1,y0,y1)=>{const t=await ocr(oneLine(field(c,f,x0,y0,x1,y1,1)),'7','0123456789 ');const m=/(?:^|\s)(6\d\d)\s*(\d{3})(?=\s|$)/.exec(t);return m?[m[1]+m[2],ocr.sure]:null};
+  const both=await agree([()=>dv(.40,1.07,-.15,.05),()=>dv(.40,1.07,-.12,.06),()=>dv(.42,1.07,-.10,.07),()=>dv(.40,1.05,-.17,.03),()=>dv(.40,1.07,-.08,.08)],t=>t.length===6);
+  if(!both){await smallTag(c,f,o,day);return o}
+  o.dept=both.slice(0,3);o.vend=both.slice(3);
+  const pair=async(y0,y1,l,r)=>{
+    const g={},x0=Math.min(.42,f.tall+.09);const get=k=>{if(g[k])return g[k];const[a,z,wide,H]=WAYS(y0,y1)[k],s=field(c,f,x0,a,1.98,z,wide,H);whiten(s);const u=H/(z-a)*wide,m=gap(s,20+(1.08-x0)*u,20+(1.27-x0)*u);return g[k]=[oneLine(part(s,20,m),1),oneLine(part(s,m,s.width-20),1)]};
+    const rd=n=>[0,1,2,3,4,5].map(k=>async()=>{const t=tidy(await ocr(get(k)[n],'7',AB));return[t,ocr.sure]});
+    o[l]=await agree(rd(0));o[r]=await agree(rd(1))};
+  await pair(.15,.42,'style','item');await pair(.54,.80,'finish','color');
+  o.tagDate=await agree([[-.50,-.22],[-.46,-.24],[-.42,-.20],[-.54,-.26]].map(([a,z])=>async()=>{const t=day(await ocr(oneLine(field(c,f,1.12,a,1.86,z,1)),'7','0123456789/'));return[t,ocr.sure]}),t=>!!t);
+  return o;
+}
+/* The one-line paper form: two rows of print above the barcode, labels then values. */
+function lowLine(o){ // the lowest whole line of print, which is the value under its label
+  const w=o.width,h=o.height,p=o.getContext('2d').getImageData(0,0,w,h).data,l=[];let st=-1;
+  for(let y=0;y<=h;y++){let n=0;if(y<h)for(let a=16;a<w-16;a++)if(p[(y*w+a)*4]<115)n++;if(n>1&&st<0)st=y;if((n<=1||y===h)&&st>=0){l.push([st,y,y>=h-21]);st=-1}}
+  const big=l.filter(q=>!q[2]&&q[1]-q[0]>h*.14&&q[1]-q[0]<h*.5),q=big[big.length-1];if(!q)return null;
+  const a=Math.max(0,q[0]-5),z=Math.min(h,q[1]+5),c=document.createElement('canvas');c.width=w;c.height=z-a+24;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,c.height);g.drawImage(o,0,a,w,z-a,0,12,w,z-a);c.band=[q[0],q[1]];return c}
+async function paperTag(c,f,o,day){
+  const ways=[[-.18,.03,150],[-.17,.045,130],[-.16,.02,170],[-.15,.06,150]],cut=[];
+  const num=await agree([[-.17,.03,150],[-.16,.02,130],[-.18,.04,170],[-.15,.03,150]].map(([a,z,H])=>async()=>{
+    const q=lowLine(whiten(field(c,f,.24,a,.72,z,1.1,H)));if(!q)return null;const m=/(6\d\d)\s*(\d\d)\s*(\d{3})$/.exec((await ocr(q,'7','0123456789 ')).trim());return m?[m[1]+m[3],ocr.sure]:null}));
+  o.dept=num.slice(0,3);o.vend=num.slice(3);
+  const cells=k=>{if(cut[k])return cut[k];const[a,z,H]=ways[k],s=whiten(field(c,f,.985,a,2.5,z,1.1,H)),u=H/(z-a)*1.1,X=x=>20+(x-.985)*u,b=(lowLine(part(s,20,X(1.24)))||{}).band||[],m=[[1.29,1.43],[1.62,1.82],[2.0,2.16]].map(q=>gap(s,X(q[0]),X(q[1]),b[0]===undefined?20:b[0]+2,b[0]===undefined?s.height-20:b[1]+3));
+    return cut[k]=[part(s,20,m[0]),part(s,m[0],m[1]),part(s,m[1],m[2]),part(s,m[2],s.width-20)].map(lowLine)};
+  let n=0;for(const key of['style','item','finish','color']){const j=n++;o[key]=await agree(ways.map((_,k)=>async()=>{const q=cells(k)[j];if(!q)return null;const t=tidy(await ocr(q,'7',AB));return[t,ocr.sure]}),t=>t.length>1&&!/^(STYLE|FIN|COLR)|SCRIPT/.test(t))}
+  o.tagDate=await agree([[-.42,-.24],[-.40,-.26],[-.45,-.22],[-.38,-.28]].map(([a,z])=>async()=>{const t=day(await ocr(oneLine(field(c,f,.8,a,1.45,z,1,100)),'7','0123456789-'));return[t,ocr.sure]}),t=>!!t);
+}
+/* The small TRANSFER label. */
+async function smallTag(c,f,o,day){
+  const got={vend:[],dept:[],style:[],item:[],finish:[],color:[],tagDate:[]};
+  for(const[wide,H]of[[1,560],[1.2,560],[1,480]]){
+    const ws=await words(whiten(field(c,f,.85,-.48,2.75,.32,wide,H)),'11'),near=(re,side)=>{const l=ws.find(w=>re.test(w.t));if(!l)return null;const v=ws.filter(w=>w!==l&&w.y>l.y+l.h*.5&&w.y<l.y+l.h*3.6&&w.x>l.x-l.h*4&&w.x<l.x+l.h*side).sort((p,q)=>p.x-q.x);return v.length?v:null};
+    const all=ws.map(w=>w.t).join(' '),d=day(all);if(d)got.tagDate.push([d,0]);
+    const n=ws.filter(w=>/^\d{3}$/.test(w.t)).sort((p,q)=>p.x-q.x),dp=n.find(w=>/^6/.test(w.t)),ve=dp&&n.find(w=>w.x>dp.x+dp.h&&Math.abs(w.y-dp.y)<dp.h*1.5);
+    if(ve){got.dept.push([dp.t,0]);got.vend.push([ve.t,0]);
+      const st=ws.filter(w=>w.x>ve.x+ve.h&&w.x<ve.x+ve.h*11&&Math.abs(w.y-ve.y)<ve.h*1.1).sort((p,q)=>p.x-q.x);if(st.length)got.style.push([tidy(st.map(w=>w.t).join(' ')),Math.min(...st.map(w=>w.c))])}
+    for(const[k,re]of[['item',/^DESCR/],['finish',/^FIN/],['color',/^COLR?/]]){const v=near(re,9);if(v){const y=v.reduce((m,w)=>Math.min(m,w.y),1e9),t=v.filter(w=>w.y<y+w.h);got[k].push([tidy(t.map(w=>w.t).join(' ')),Math.min(...t.map(w=>w.c))])}}
+  }
+  for(const n in got)o[n]=await agree(got[n].map(x=>async()=>x));
+}
+async function readTag(i){
+  const base=draw(i,2200);let bar=null;try{bar=await findBar(i)}catch(e){}
+  if(bar){let rest={};try{rest=await readRest(bar.c,bar)}catch(e){console.warn(e)}return{item:'',...rest,card:bar.card,sku:bar.sku,nums:[],bar:true,sure:bar.sure}}
+  // No barcode: read the print twice, two ways, and only fill in a number when both agree. The rest are offered as buttons.
+  const a=parseTag(await ocr(sharpen(base),'11')),b=parseTag(await ocr(sharpen(widen(i,2200,1.45)),'11')),both=n=>n&&a.nums.includes(n)&&b.nums.includes(n)?n:'';
+  const real=n=>/^7/.test(n)?n:'',card=real(both(a.card)||both(b.card)),sku=both(a.sku)||both(b.sku);
+  return{card,sku:card&&sku&&card.includes(sku)?'':sku,item:a.item||b.item,nums:[...new Set([...a.nums,...b.nums])].filter(n=>n.length===7||n.length===8).slice(0,8)};
+}
+$('tag').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const me=++ocrRun;
+  try{const i=await loadImg(f);if(me!==ocrRun)return;tagPhoto=small(i);showTag();keep();$('nums').innerHTML='';say('Reading the tag…');
+    let r;try{r=await readTag(i)}
+    catch(x){if(me===ocrRun)say('The tag reader could not start. Type the numbers in. The photo is saved.',true);return}
+    if(me!==ocrRun)return;
+    // A barcode read twice is more reliable than typing, so it replaces what was there.
+    if(r.sure||!$('card').value)$('card').value=r.card||$('card').value;if(r.sure||!$('sku').value)$('sku').value=r.sku||$('sku').value;if(!$('item').value)$('item').value=r.item||'';
+    extra={};for(const k of EXTRA)if(r[k])extra[k]=r[k];showMore();
+    const from=(cfg.vendors||{})[r.vend],known=from&&cfg.clients.includes(from);let note='';
+    if(known&&(!client()||autoWho)){setWho(from);autoWho=true;drawWho();note=' Client set to '+from+' from vendor '+r.vend+'.'}
+    else if(!known&&autoWho){setWho('');autoWho=false;drawWho()}
+    const clash=known&&client()!==from;if(clash)note=' Vendor '+r.vend+' on this tag is '+from+'. Check the client.';
+    $('nums').innerHTML=r.nums.filter(n=>n!==r.card&&n!==r.sku).map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
+    keep();say((r.bar?(r.sure?'Card # and SKU read from the barcode.':'Barcode read once. Check the card # and SKU against the tag.')+($('item').value?'':' Type in the piece type.'):r.card&&r.sku?'The barcode was not readable, so check every digit against the tag.':r.nums.length?'The barcode was not readable. Retake the photo, or tap a box and then the right number.':'Nothing readable. Retake it with the whole barcode in the picture, or type the numbers in.')+note,clash||(r.bar?!r.sure:!(r.card&&r.sku)));
+  }catch(x){say(x.message,true)}
+};
+let box='card';for(const k of['card','sku'])$(k).onfocus=()=>box=k;
+$('nums').onclick=e=>{const b=e.target.closest('[data-n]');if(b)$(box).value=b.dataset.n};
+$('shots').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const me=pieceRun;try{const s=small(await loadImg(f),1200,.68);if(me!==pieceRun||shots.length>3)return;shots.push(s);drawShots();keep()}catch(x){toast(x.message)}};
+$('shots').onclick=e=>{const b=e.target.closest('[data-x]');if(b){shots.splice(+b.dataset.x,1);drawShots()}};
+
+/* ---------- start ---------- */
+$('ver').textContent='v'+VERSION;
+function open(){
+  $('connect').hidden=!!conn;$('work').hidden=!conn;
+  if(!conn){state();$('inst').hidden=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);return}
+  fillLists();resetPiece();showVisit();list();
+}
+(async()=>{
+  if('serviceWorker'in navigator){
+    // When a new version arrives, switch to it, but never in the middle of a piece.
+    if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!conn||!dirty())location.reload()});
+    navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('ready').textContent='Ready to work with no signal ✓').catch(()=>$('ready').textContent='Not ready for no-signal use yet. Reopen the app on Wi-Fi.');
+    $('ready').textContent='Saving the app to this phone. Stay on Wi-Fi…';
+  }
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  try{conn=await kv('conn');cfg=await kv('cfg');visit=await kv('visit');idWays=await kv('idWays')||[];if(visit&&(visit.date!==ymd()||!visit.loc))visit=null}
+  catch(e){$('state').textContent='Storage blocked';toast('This phone is not letting the app save. Turn off Private Browsing.');return}
+  open();
+  if(conn){await restore();sync();refresh()}
+  addEventListener('online',()=>sync());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync()}});
+  setInterval(()=>{if(waiting&&!document.hidden)sync()},45000);
+})();
+</script>
+</body>
+</html>
