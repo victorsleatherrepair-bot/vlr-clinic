@@ -70,9 +70,9 @@ h2{font-size:23px}
 #res button[data-r=Approved]{color:var(--yes);border-color:var(--yes)}#res button[data-r=Rejected]{color:var(--red);border-color:var(--red)}
 #res button[data-r=Approved][aria-pressed=true]{background:var(--yes);color:#fff}#res button[data-r=Rejected][aria-pressed=true]{background:var(--red);color:#fff}
 #res button[aria-pressed=true]::after{border-color:#fff}
-#photoId{text-transform:uppercase}#photoId::placeholder{text-transform:none}.two label{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}
+#idNum{text-transform:uppercase}#idNum::placeholder{text-transform:none}.two label{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}
 h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
-#idpick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}#idpick button{min-height:44px;padding:6px 14px}
+#idimg{width:100%;max-height:200px;object-fit:contain;background:var(--bench);border-radius:8px;margin-bottom:12px;display:block}#nolab{width:100%;margin-top:12px}#nolab[aria-pressed=true]{background:var(--hide);border-color:var(--hide);color:#fff}
 #sum table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}#sum th{font-size:14px;font-weight:600;color:var(--soft);text-align:right;padding:4px 0 6px 6px}#sum td{padding:8px 0 8px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}#sum th:first-child,#sum td:first-child{text-align:left;padding-left:0}
 #shots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .th{position:relative;aspect-ratio:1}
@@ -147,19 +147,15 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
   <div class="top"><h2>Why rejected?</h2><span class="ok" id="k5"></span></div>
   <div id="why"></div>
 </section>
-<section id="defbox" hidden>
-  <div class="top"><h2>What is the defect?</h2><span class="ok" id="k6"></span></div>
-  <div class="picks" id="defs"></div>
-  <label class="under">Other defect<input id="other" placeholder="Example: motor cover missing" autocomplete="off"></label>
-</section>
-<section id="formbox">
-  <div class="top"><h2>Macy's details</h2><span class="ok" id="k7"></span></div>
-  <label>Photo ID<input id="photoId" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Example: JK2172LL"></label>
-  <div id="idpick"></div>
-  <div class="two under" style="margin-bottom:0">
-    <label>ODD (delivered)<input type="date" id="odd"></label>
-    <label>RTN (returned)<input type="date" id="rtn"></label>
-  </div>
+<section id="idbox" hidden>
+  <div class="top"><h2 id="idh">ID label</h2><span class="ok" id="k7"></span></div>
+  <img id="idimg" alt="ID label photo" hidden>
+  <label class="btn main" id="idbtn"><input type="file" id="idshot" accept="image/*" capture="environment"><span id="idtxt">Photograph the ID label</span></label>
+  <p class="say" id="idsay" role="status"></p>
+  <label>ID #<input id="idNum" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Example: YNS2511110004051/1"></label>
+  <button type="button" id="nolab" aria-pressed="false">No ID label on this piece</button>
+  <label class="under">Comment for the report (optional)<input id="comment" autocomplete="off" placeholder="Example: broken zipper"></label>
+  <label class="under">Delivery date (optional)<input type="date" id="delivered"></label>
 </section>
 <section>
   <div class="top"><h2>Clinic photos</h2><span class="ok" id="k4"></span></div>
@@ -177,7 +173,7 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 
 <script>
 'use strict';
-const VERSION='1.0'; // raise this and the number in sw.js together, every time the app changes
+const VERSION='1.1'; // raise this and the number in sw.js together, every time the app changes
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -192,9 +188,9 @@ const kv=k=>run('kv','readonly',s=>s.get(k)),setKv=(k,v)=>run('kv','readwrite',s
 const allPieces=()=>run('pieces','readonly',s=>s.getAll()),getPiece=id=>run('pieces','readonly',s=>s.get(id));
 const putPiece=p=>run('pieces','readwrite',s=>s.put(p)),delPiece=id=>run('pieces','readwrite',s=>s.delete(id));
 
-const FIELDS=['card','sku','item','other','notes','clo','photoId','odd','rtn'];
+const FIELDS=['card','sku','item','notes','clo','idNum','comment','delivered'];
 let conn=null,cfg=null,visit=null;       // key, lists from the office, current visit
-let who='',result='',why='',defs=new Set(),tagPhoto='',shots=[],extra={},autoWho=false,idWays=[],editing=null,saving=false,ocrRun=0,pieceRun=0;
+let who='',result='',why='',idPhoto='',noLabel=false,idRun=0,tagPhoto='',shots=[],extra={},autoWho=false,editing=null,saving=false,ocrRun=0,pieceRun=0;
 
 /* The rest of the tag is saved for the office's records. Nobody has to type or check it. */
 const EXTRA=['vend','dept','style','finish','color','tagDate'];
@@ -225,7 +221,7 @@ async function sync(loud){
       finally{busyId=null}
       if(!r.ok){lastErr=r.error;if(r.error==='key')break;await putPiece({...p,error:r.error});continue}
       // The office confirmed it, so the photos can leave the phone.
-      await putPiece({...p,sent:Date.now(),tagPhoto:'',photos:[],error:''});n++;
+      await putPiece({...p,sent:Date.now(),tagPhoto:'',idPhoto:'',photos:[],error:''});n++;
       await list();
     }
   }catch(e){lastErr=String(e&&e.message||e)}
@@ -251,7 +247,7 @@ async function list(){
   ps.filter(p=>p.date===day&&(!visit||p.location===visit.loc)).forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++}});
   const line=([k,c])=>`<tr><td>${esc(k)}</td><td>${c.i}</td><td>${c.a}</td><td>${c.i-c.a}</td></tr>`,rows=Object.entries(n).sort();
   $('sum').innerHTML=rows.length?`<p class="say" style="margin-top:0">${esc((visit?visit.loc+', ':'')+us(day))}</p><table><tr><th>Client</th><th>Inspected</th><th>Approved</th><th>Rejected</th></tr>${rows.map(line).join('')}${rows.length>1?line(['All clients',all]).replace('<tr>','<tr style="font-weight:600">'):''}</table>`:'<p class="say" style="margin:0">No pieces yet for this clinic.</p>';
-  $('log').innerHTML=ps.slice(0,60).map(p=>`<div class="row"><div><b>${esc(p.client)}</b><small>Card ${esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.photoId&&p.odd&&p.rtn?'':'<small>Photo ID, ODD or RTN is blank</small>'}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}</div>${p.sent?'<span class="tag">Sent ✓</span>':`<button type="button" data-edit="${esc(p.id)}">Fix</button><span class="tag w">Waiting</span>`}</div>`).join('');
+  $('log').innerHTML=ps.slice(0,60).map(p=>`<div class="row"><div><b>${esc(p.client)}</b><small>Card ${esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.idNum?`<small>ID # ${esc(p.idNum)}</small>`:p.noLabel?'<small>No ID label on the piece</small>':needs(p.client)?'<small style="color:var(--red)">ID # is blank</small>':''}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}</div>${p.sent?'<span class="tag">Sent ✓</span>':`<button type="button" data-edit="${esc(p.id)}">Fix</button><span class="tag w">Waiting</span>`}</div>`).join('');
 }
 $('state').onclick=()=>{if(conn){toast(waiting?'Sending…':'Nothing is waiting');sync(true)}};
 $('log').onclick=async e=>{const b=e.target.closest('[data-edit]');if(!b)return;
@@ -259,8 +255,8 @@ $('log').onclick=async e=>{const b=e.target.closest('[data-edit]');if(!b)return;
   if(dirty()&&!confirm('Drop the piece you are working on?'))return;
   const p=await getPiece(b.dataset.edit);if(!p||p.sent)return;
   editing=p.id;visit={date:p.date,loc:p.location};showVisit();
-  resetPiece(true);setWho(p.client);result=p.status;why=p.reason;defs=new Set(p.defs);tagPhoto=p.tagPhoto;shots=[...p.photos];extra={...p.extra};showMore();
-  for(const k of['card','sku','item','other','notes','photoId','odd','rtn'])$(k).value=p[k];
+  resetPiece(true);setWho(p.client);result=p.status;why=p.reason;idPhoto=p.idPhoto||'';noLabel=!!p.noLabel;tagPhoto=p.tagPhoto;shots=[...p.photos];extra={...p.extra};showMore();
+  for(const k of['card','sku','item','notes','idNum','comment','delivered'])$(k).value=p[k]||'';
   drawWho();drawResult();drawShots();showTag();keep();$('ptitle').textContent='Fix this piece';$('clear').textContent='Delete';scrollTo(0,0)};
 
 /* ---------- connect ---------- */
@@ -278,7 +274,7 @@ $('join').onclick=async()=>{
 };
 async function refresh(loud){
   try{const r=await call({action:'settings'});
-    if(r.ok){cfg=r.settings;await setKv('cfg',cfg);fillLists();if(!dirty())drawResult();if(loud)toast('Lists are up to date')}
+    if(r.ok){cfg=r.settings;await setKv('cfg',cfg);fillLists();if(!dirty())drawResult();drawLabel();if(loud)toast('Lists are up to date')}
     else if(r.error==='key'){lastErr='key';$('connect').hidden=false;if(loud)toast('The setup key was replaced')}
     else if(loud)toast(r.error)}
   catch(e){if(loud)toast('No signal. Using the lists already on this phone.')}
@@ -315,47 +311,62 @@ const client=()=>who==='*'?$('clo').value.trim():who;
 function setWho(name){who=!name?'':cfg.clients.includes(name)?name:'*';$('clo').value=who==='*'?name:''}
 function drawWho(){$('who').innerHTML=[...cfg.clients.map(c=>[c,c]),['*','Other…']].map(([v,t])=>`<button type="button" data-w="${esc(v)}" aria-pressed="${who===v}">${esc(t)}</button>`).join('');$('clolab').hidden=who!=='*'}
 $('who').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;autoWho=false;who=who===b.dataset.w?'':b.dataset.w;drawWho();if(who==='*')$('clo').focus()};
-/* Approved asks for the defect. Rejected asks for the reason. Only the one that applies is sent. */
+/* Rejected asks for the reason. Approved means a valid manufacturer defect, so it asks for nothing more. */
 function drawResult(){
   for(const b of $('res').children)b.setAttribute('aria-pressed',b.dataset.r===result);
-  $('whybox').hidden=result!=='Rejected';$('defbox').hidden=result!=='Approved';
+  $('whybox').hidden=result!=='Rejected';
   const g={},list=why&&!cfg.reasons.includes(why)?[...cfg.reasons,why]:cfg.reasons;list.forEach(x=>{const i=x.indexOf('|'),k=i<0?'Other':x.slice(0,i).trim();(g[k]=g[k]||[]).push([x,i<0?x:x.slice(i+1).trim()])});
   $('why').innerHTML=Object.entries(g).map(([k,l])=>`<h3>${esc(k)}</h3><div class="picks">${l.map(([v,s])=>`<button type="button" data-y="${esc(v)}" aria-pressed="${why===v}">${esc(s)}</button>`).join('')}</div>`).join('');
-  $('defs').innerHTML=[...new Set([...cfg.defects,...defs])].map(d=>`<button type="button" data-d="${esc(d)}" aria-pressed="${defs.has(d)}">${esc(d)}</button>`).join('');
 }
-/* A Photo ID is letters, the last 4 of the card #, then letters. After the first one is typed, the same letters are offered as a button. */
-function drawIds(){const c=$('card').value.trim(),v=$('photoId').value.trim();
-  $('idpick').innerHTML=/^\d{8}$/.test(c)&&!v?idWays.map(w=>w[0]+c.slice(-4)+w[1]).map(x=>`<button type="button" data-i="${esc(x)}">${esc(x)}</button>`).join(''):''}
-$('idpick').onclick=e=>{const b=e.target.closest('[data-i]');if(b)$('photoId').value=b.dataset.i};
-function learnId(id,card){const m=/^([A-Z]{1,4})\d{4}([A-Z]{1,4})$/.exec(id);if(!m||id.slice(m[1].length,-m[2].length)!==card.slice(-4))return;
-  idWays=[[m[1],m[2]],...idWays.filter(w=>w[0]!==m[1]||w[1]!==m[2])].slice(0,4);setKv('idWays',idWays).catch(()=>{})}
+/* Some clients, such as Kuka, want the ID # from their own label on every piece. The office sets which ones. */
+const needs=c=>(cfg.label||[]).includes(c);
+function drawLabel(){$('idbox').hidden=!needs(client());$('idh').textContent=client()+' ID label';$('idimg').hidden=!idPhoto;if(idPhoto)$('idimg').src=idPhoto;else $('idimg').removeAttribute('src');
+  $('idtxt').textContent=idPhoto?'Retake the ID label photo':'Photograph the ID label';$('nolab').setAttribute('aria-pressed',noLabel);$('idbtn').classList.toggle('main',!idPhoto&&!noLabel)}
+function saySay(t,bad){$('idsay').textContent=t;$('idsay').className='say'+(bad?' bad':'')}
+const IDNUM=/([A-Z]{2,4}\d{9,16}(?:\/\d{1,2})?)/;
+async function readLabel(i){
+  await getBar();
+  const long=Math.max(i.naturalWidth,i.naturalHeight),seen={};
+  for(const[max,deg]of[[2400,0],[3400,0],[1700,0],[2400,8],[2400,-8],[2400,20],[2400,-20],[2400,45],[1200,0]]){
+    if(max>long*1.6)continue;let c=draw(i,max,long<1700);if(deg)c=turn(c,deg);
+    const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+    for(const r of await ZXingWASM.readBarcodes(d,{formats:['Code128','Code39','Code93','QRCode','DataMatrix'],tryHarder:true,tryRotate:true,maxNumberOfSymbols:8})){
+      const m=r.isValid!==false&&IDNUM.exec(r.text.toUpperCase());if(m)return{id:m[1],bar:true}}
+  }
+  for(const deg of[0,180]){const m=IDNUM.exec((await ocr(sharpen(deg?turn(draw(i,2400),180):draw(i,2400)),'11')).replace(/[^A-Z0-9\/\n ]/g,''));if(m)return{id:m[1],bar:false}}
+  return null}
+$('idshot').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const me=++idRun;
+  try{const i=await loadImg(f);if(me!==idRun)return;idPhoto=small(i,1400,.72);noLabel=false;drawLabel();keep();saySay('Reading the ID label…');
+    let r=null;try{r=await readLabel(i)}catch(x){console.warn(x)}if(me!==idRun)return;
+    if(r)$('idNum').value=r.id;saySay(r?(r.bar?'ID # read from the barcode.':'ID # read from the print. Check it against the label.'):'Could not read the ID #. Retake it closer with the barcode sharp, or type it in. The photo is saved.',!r||!r.bar);keep()
+  }catch(x){saySay(x.message,true)}};
+$('nolab').onclick=()=>{noLabel=!noLabel;if(noLabel){idRun++;idPhoto='';$('idNum').value='';saySay('')}drawLabel()};
+$('idNum').oninput=()=>{if($('idNum').value.trim()){noLabel=false;drawLabel()}};
 function marks(){
   const m=(id,ok,yes,no)=>{$(id).textContent=ok?yes:no;$(id).className='ok'+(ok?' done':'')};
   m('k1',$('card').value.trim()||$('sku').value.trim(),'Done ✓','Card # or SKU needed');m('k2',client(),'Done ✓','Choose one');
-  m('k3',result,'Done ✓','Tap one');m('k5',why,'Done ✓','Tap one');m('k6',defs.size||$('other').value.trim(),'Done ✓','Tap all that apply');
-  const n=['photoId','odd','rtn'].filter(k=>$(k).value).length;m('k7',n===3,'Done ✓',n+' of 3 filled in');
-  m('k4',shots.length,shots.length+' of 4','Optional, up to 4');$('tagbox').classList.toggle('has',!!tagPhoto);drawIds();
+  m('k3',result,'Done ✓','Tap one');m('k5',why,'Done ✓','Tap one');m('k7',$('idNum').value.trim()||noLabel,'Done ✓','ID # needed');
+  m('k4',shots.length,shots.length+' of 4','Optional, up to 4');$('tagbox').classList.toggle('has',!!tagPhoto);drawLabel();
 }
 $('res').onclick=e=>{const b=e.target.closest('[data-r]');if(b){result=b.dataset.r;drawResult()}};
 $('why').onclick=e=>{const b=e.target.closest('[data-y]');if(b){why=why===b.dataset.y?'':b.dataset.y;drawResult()}};
-$('defs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;defs.has(d)?defs.delete(d):defs.add(d);b.setAttribute('aria-pressed',defs.has(d))};
-const dirty=()=>!!(tagPhoto||who||shots.length||result||$('card').value||$('sku').value||$('photoId').value||$('odd').value||$('rtn').value);
+const dirty=()=>!!(tagPhoto||who||shots.length||result||$('card').value||$('sku').value||$('idNum').value||idPhoto);
 function showTag(){$('tagimg').hidden=!tagPhoto;if(tagPhoto)$('tagimg').src=tagPhoto;else $('tagimg').removeAttribute('src');$('tagtxt').textContent=tagPhoto?'Retake the tag photo':'Photograph the tag'}
 function drawShots(){$('shots').innerHTML=shots.map((s,i)=>`<div class="th"><img src="${s}" alt="Clinic photo ${i+1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i+1}"></button></div>`).join('')+(shots.length<4?'<label class="btn add" aria-label="Add a clinic photo"><input type="file" id="shot" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>':'')}
 function say(t,bad){$('ocr').textContent=t;$('ocr').className='say'+(bad?' bad':'')}
 function resetPiece(keepEdit){
-  ocrRun++;pieceRun++;if(!keepEdit)editing=null;who='';result='';why='';defs=new Set();tagPhoto='';shots=[];extra={};autoWho=false;showMore();
+  ocrRun++;pieceRun++;if(!keepEdit)editing=null;who='';result='';why='';idPhoto='';noLabel=false;idRun++;saySay('');tagPhoto='';shots=[];extra={};autoWho=false;showMore();
   for(const k of FIELDS)$(k).value='';
   $('nums').innerHTML='';say('Get the whole tag in the picture, barcode included.');$('ptitle').textContent='Tag';$('clear').textContent='Clear';
   drawWho();drawResult();drawShots();showTag();keep();
 }
 /* The piece being typed survives if the iPhone closes the app (this can happen while the camera is open). */
 let keepT;
-function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,who,result,why,defs:[...defs],tagPhoto,shots,extra,autoWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
+function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,who,result,why,idPhoto,noLabel,tagPhoto,shots,extra,autoWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
 async function restore(){
   const d=await kv('draft');if(!d||!d.visit)return;
   if(d.editing){const p=await getPiece(d.editing);if(!p||p.sent)return}
-  visit=d.visit;showVisit();resetPiece();editing=d.editing;who=d.who||'';result=d.result||'';why=d.why||'';defs=new Set(d.defs);tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;showMore();
+  visit=d.visit;showVisit();resetPiece();editing=d.editing;who=d.who||'';result=d.result||'';why=d.why||'';idPhoto=d.idPhoto||'';noLabel=!!d.noLabel;tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;showMore();
   FIELDS.forEach((k,i)=>$(k).value=d.f[i]||'');drawWho();drawResult();drawShots();showTag();keep();
   if(editing){$('ptitle').textContent='Fix this piece';$('clear').textContent='Delete'}
 }
@@ -371,7 +382,7 @@ $('save').onclick=async()=>{
   if(!client())return need('Choose the client for this piece','whobox');
   if(!result)return need('Tap Approved or Rejected','resbox');
   if(result==='Rejected'&&!why)return need('Tap the reason it was rejected','whybox');
-  if(result==='Approved'&&!defs.size&&!$('other').value.trim())return need('Tap the defect','defbox');
+  if(needs(client())&&!$('idNum').value.trim()&&!noLabel&&!confirm(client()+' wants the ID # from its label. Send this piece without it?'))return need('Photograph the ID label','idbox');
   const cn=$('card').value.trim(),sn=$('sku').value.trim();
   if(cn&&!/^7\d{7}$/.test(cn)&&!confirm('Card # '+cn+' does not look right. Card numbers have 8 digits and start with 7. Send it anyway?'))return need('Check the card # against the tag','card');
   if(sn&&!/^\d{7}$/.test(sn)&&!confirm('SKU '+sn+' does not look right. SKUs have 7 digits. Send it anyway?'))return need('Check the SKU against the tag','card');
@@ -379,11 +390,11 @@ $('save').onclick=async()=>{
   try{
     const old=editing?await getPiece(editing):null,card=$('card').value.trim();
     if(!old&&card&&(await allPieces()).some(p=>p.card===card&&p.date===visit.date)&&!confirm('Card '+card+' is already in this clinic. Send it again?'))return;
-    const rej=result==='Rejected',other=rej?'':$('other').value.trim();
+    const rej=result==='Rejected';
     const p={id:old?old.id:uid(),made:old?old.made:Date.now(),date:visit.date,client:client(),location:visit.loc,card,sku:$('sku').value.trim(),item:$('item').value.trim().toUpperCase(),
-      status:result,reason:rej?why:'',defs:rej?[]:[...defs],other,defect:rej?'':[...defs,other].filter(Boolean).join(', '),notes:$('notes').value.trim(),
-      photoId:$('photoId').value.trim().toUpperCase(),odd:$('odd').value,rtn:$('rtn').value,extra,tagPhoto,photos:shots,sent:0,error:''};
-    p.label=rej?why.replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', '):p.defect;learnId(p.photoId,card);
+      status:result,reason:rej?why:'',comment:needs(client())?$('comment').value.trim():'',notes:$('notes').value.trim(),
+      idNum:needs(client())?$('idNum').value.trim().toUpperCase():'',noLabel:needs(client())&&noLabel,idPhoto:needs(client())?idPhoto:'',delivered:needs(client())?$('delivered').value:'',extra,tagPhoto,photos:shots,sent:0,error:''};
+    p.label=rej?why.replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', '):p.comment;
     const name=p.client;await putPiece(p);     // saved on the phone first, always
     resetPiece();await list();scrollTo(0,0);toast(name+' piece saved. Ready for the next one.');sync();
   }catch(e){toast('The phone could not save this piece: '+(e.message||e))}
@@ -622,7 +633,7 @@ function open(){
     $('ready').textContent='Saving the app to this phone. Stay on Wi-Fi…';
   }
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-  try{conn=await kv('conn');cfg=await kv('cfg');visit=await kv('visit');idWays=await kv('idWays')||[];if(visit&&(visit.date!==ymd()||!visit.loc))visit=null}
+  try{conn=await kv('conn');cfg=await kv('cfg');visit=await kv('visit');if(visit&&(visit.date!==ymd()||!visit.loc))visit=null}
   catch(e){$('state').textContent='Storage blocked';toast('This phone is not letting the app save. Turn off Private Browsing.');return}
   open();
   if(conn){await restore();sync();refresh()}
