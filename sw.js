@@ -1,7 +1,7 @@
 // VLR Clinic. The name must never start with vlr-app-, because the repairs app deletes those.
 // Keeps the whole app on the phone so it opens with no signal.
 // If you ever change a file here, raise the number so phones pick up the new copy.
-const CACHE = 'vlr-clinic-1.1';
+const CACHE = 'vlr-clinic-1.2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'slab.woff2', 'tesseract.min.js', 'worker.min.js', 'zxing.js', 'zxing_reader.wasm',
   'tesseract-core-simd-lstm.js', 'tesseract-core-simd-lstm.wasm', 'eng.traineddata.gz'];
 self.addEventListener('install', e => e.waitUntil(
