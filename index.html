@@ -95,6 +95,28 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 .foot button{font-size:15px;min-height:44px;background:none}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:536px;margin:auto;background:var(--hide);color:#fff;border-radius:10px;padding:15px 16px;z-index:9;font-weight:600;border-left:5px solid var(--thread)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.th em{position:absolute;left:4px;bottom:4px;background:#0d2438cc;color:#fff;font:600 12px/1.3 inherit;font-style:normal;font-size:12px;border-radius:4px;padding:1px 6px}
+#nofix{width:100%;margin:0 0 14px}
+#daybtn{width:100%;min-height:56px;margin:4px 0 12px}#day:not(:empty){border:2px solid var(--moss);border-radius:10px;padding:4px 14px 10px;margin-bottom:14px}#day.todo{border-color:#c77f1e}#day h3{margin:12px 0 4px}#day p{margin:4px 0}.row small.bad{color:var(--red);font-weight:600}
+#dayall{width:100%;margin:12px 0 4px;min-height:56px}
+.count table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}.count th{font-size:14px;font-weight:600;color:var(--soft);text-align:right;padding:4px 0 6px 6px}.count td{padding:8px 0 8px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.count th:first-child,.count td:first-child{text-align:left;padding-left:0}
+/* the review: photos beside what was saved */
+#rev{position:fixed;inset:0;z-index:7;background:var(--bench);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.revtop{position:sticky;top:0;z-index:2;background:linear-gradient(var(--hide2),var(--hide));color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 17px}
+.revtop::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--seam)}
+.revtop>div,#revlist{max-width:1100px;margin:auto}.revtop>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.revtop p{margin:2px 0 0;font-size:15px;color:#dbe8f2}
+#revdone{flex:none;min-height:48px;background:transparent;color:#fff;border-color:#5d88ab}
+#revlist{padding:14px 12px 60px}#revlist>.say{margin:0 4px 14px}
+.rv{background:var(--paper);border-radius:6px;box-shadow:0 1px 0 #b9beb3,0 8px 24px -16px #143a5c80;padding:16px;margin-bottom:18px;border-left:6px solid var(--line)}.rv.good{border-left-color:var(--yes)}.rv.bad{border-left-color:#c77f1e}
+.rv .ph{--top:230px;--row:150px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start;min-height:calc(var(--first)*var(--top) + var(--rows)*(var(--row) + 8px))}
+.rv .ph button{padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--bench);min-height:0;display:block;height:var(--row);position:relative}.rv .ph button:first-child{grid-column:1/-1;height:var(--top)}.rv .ph img{width:100%;height:100%;object-fit:cover;display:block}.rv .ph button:first-child img{object-fit:contain}
+.rv .ph button span{position:absolute;left:6px;bottom:6px;background:#0d2438cc;color:#fff;font-size:13px;font-weight:600;border-radius:5px;padding:2px 7px}
+.rv .ph .none,.rv .ph button.none{grid-column:1/-1;min-height:120px;height:auto;display:grid;place-items:center;text-align:center;padding:12px;margin:0;font-size:15px;color:var(--soft);background:var(--bench);border-radius:8px}
+.rv h3{margin:14px 0 2px;font-size:20px}.rv .res{font:600 30px/1.15 Slab,Georgia,serif;margin:0 0 4px}.rv .res.a{color:var(--yes)}.rv .res.r{color:var(--red)}.rv .why{margin:0 0 10px;font-weight:600}
+.rv dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0 12px}.rv dt{color:var(--soft);font-size:15px;line-height:1.6}.rv dd{margin:0;font-weight:600;overflow-wrap:anywhere}.rv dd.n{font-size:20px;line-height:1.25;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.rv .miss{color:var(--red);font-weight:600;font-size:15px;margin:0 0 12px}.rv .st{font-size:15px;color:var(--soft);margin:0 0 10px;min-height:1.4em}.rv .st.bad{color:var(--red);font-weight:600}.rv .act{display:flex;gap:10px}.rv .act button{flex:1;min-height:56px}.rv .act [aria-pressed=true]{background:#e6f1e6;color:var(--yes);border-color:var(--yes)}
+@media(min-width:700px){.rv{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}.rv h3{margin-top:0}.rv .ph{--top:300px;--row:170px}}
+#big{position:fixed;inset:0;z-index:8;background:#0b1620;overflow:auto;padding:0;border:0;border-radius:0;display:grid;place-items:center}#big[hidden],#rev[hidden]{display:none}#big img{max-width:100vw;max-height:100vh;max-height:100dvh;display:block}#big span{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 3px #000}
 </style>
 </head>
 <body>
@@ -126,6 +148,7 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 <div class="sheet" id="piece" hidden>
 <section id="tagbox">
   <div class="top"><h2 id="ptitle">Tag</h2><span class="ok" id="k1"></span></div>
+  <button type="button" id="nofix" hidden>Leave it as it was</button>
   <img id="tagimg" alt="Tag photo" hidden>
   <label class="btn main big"><input type="file" id="tag" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="tagtxt">Photograph the tag</span></label>
   <p class="say" id="ocr" role="status"></p>
@@ -168,20 +191,23 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 <section>
   <div class="top"><h2>Clinic photos</h2><span class="ok" id="k4"></span></div>
   <div id="shots"></div>
+  <p class="say" id="offsay" hidden></p>
   <label class="under">Notes to the office<input id="notes" autocomplete="off"></label>
 </section>
 </div>
 
-<div class="sheet pad"><div class="top" style="margin-bottom:6px"><h2>Clinic count</h2></div><div id="sum"></div><div class="top" style="margin:24px 0 6px"><h2>Pieces</h2></div><p class="say" id="logmsg" style="margin-top:0"></p><div id="log"></div></div>
+<div class="sheet pad"><div class="top" style="margin-bottom:6px"><h2>Clinic count</h2></div><div id="sum"></div><div class="top" style="margin:24px 0 6px"><h2>Pieces</h2></div><button type="button" id="daybtn">Check my day</button><div id="day" aria-live="polite"></div><p class="say" id="logmsg" style="margin-top:0"></p><div id="log"></div></div>
 <div class="foot"><p class="say" id="ready"></p><button type="button" id="again">Update lists</button></div>
 </div>
 </main>
 <div class="dock" id="bar" hidden><div><button type="button" id="clear">Clear</button><button type="button" class="main" id="save">Send piece</button></div></div>
+<div id="rev" role="dialog" aria-modal="true" aria-label="Review the clinic" hidden><div class="revtop"><div><div><h1 id="revt"></h1><p id="revn"></p></div><button type="button" id="revdone">Close</button></div></div><div id="revlist"></div></div>
+<button type="button" id="big" hidden><img alt="Photo, full size"><span>Tap to close</span></button>
 <div id="toast" role="status" hidden></div>
 
 <script>
 'use strict';
-const VERSION='1.3'; // raise this and the number in sw.js together, every time the app changes
+const VERSION='1.4'; // raise this and the number in sw.js together, every time the app changes
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -198,7 +224,7 @@ const putPiece=p=>run('pieces','readwrite',s=>s.put(p)),delPiece=id=>run('pieces
 
 const FIELDS=['card','sku','item','notes','clo','idNum','comment','delivered'];
 let conn=null,cfg=null,visit=null;       // key, lists from the office, current visit
-let who='',result='',why='',idPhoto='',noLabel=false,noCard=false,idRun=0,tagPhoto='',shots=[],extra={},autoWho=false,askWho=false,editing=null,saving=false,ocrRun=0,pieceRun=0;
+let who='',result='',why='',idPhoto='',noLabel=false,noCard=false,idRun=0,tagPhoto='',shots=[],extra={},autoWho=false,askWho=false,editing=null,fixWas=null,inOffice=0,offPics=[],cut=[],back=null,saving=false,ocrRun=0,pieceRun=0;
 
 /* The rest of the tag is saved for the office's records. Nobody has to type or check it. */
 const EXTRA=['vend','dept','style','finish','color','tagDate'];
@@ -218,24 +244,28 @@ let sending=false,lastErr='',againSoon=false;
 async function sync(loud){
   if(!conn)return;
   if(sending){againSoon=true;return}
-  sending=true;lastErr='';let n=0;
+  sending=true;lastErr='';let n=0,over=0;
   try{
     const todo=(await allPieces()).filter(p=>!p.sent&&p.id!==editing).sort((a,b)=>a.made-b.made);
     for(const p of todo){
       state(todo.length-n);
       if(p.id===editing)continue;
-      busyId=p.id;let r;
+      busyId=p.id;let r;if(!p.tried&&navigator.onLine!==false){p.tried=true;await putPiece(p)} // it may arrive without the phone hearing back
       try{r=await call({action:'piece',piece:p})}catch(e){lastErr='net';break}
       finally{busyId=null}
+      if(!r.ok&&r.locked){const n={...p,...(p.was||{}),sent:p.first||Date.now(),change:'',was:null,again:null,cut:null,tried:false,tagPhoto:'',idPhoto:'',photos:[],error:'',locked:r.error,gone:!!r.gone,inv:r.inv||''};n.label=labelOf(n);await putPiece(n);toast(r.error);await list();continue}
       if(!r.ok){lastErr=r.error;if(r.error==='key')break;await putPiece({...p,error:r.error});continue}
       // The office confirmed it, so the photos can leave the phone.
-      await putPiece({...p,sent:Date.now(),tagPhoto:'',idPhoto:'',photos:[],error:''});n++;
+      if(p.change==='remove')await delPiece(p.id);
+      else await putPiece({...p,sent:Date.now(),first:p.first||Date.now(),atOffice:r.photos!==undefined?r.photos:p.photos.length,change:'',was:null,again:null,cut:null,redo:false,tried:false,tagPhoto:'',idPhoto:'',photos:[],error:''});n++;
+      if(r.skipped)over+=r.skipped;
       await list();
     }
   }catch(e){lastErr=String(e&&e.message||e)}
   finally{sending=false}
   await list();
-  if(n)toast(n===1?'1 piece sent to the office':n+' pieces sent to the office');
+  if(over)toast('The limit is 8 clinic photos for each piece. '+over+' could not be added.');
+  else if(n)toast(n===1?'1 piece sent to the office':n+' pieces sent to the office');
   else if(loud&&lastErr)toast(lastErr==='net'?'No signal yet. Pieces are safe on this phone.':lastErr==='key'?'The setup key was replaced. Ask the office for the new one.':lastErr);
   if(againSoon){againSoon=false;sync()}
 }
@@ -252,22 +282,120 @@ async function list(){
   waiting=ps.filter(p=>!p.sent).length;state();
   $('logmsg').textContent=!ps.length?'Nothing yet.':lastErr==='key'?'The setup key was replaced. Ask the office for the new one.':waiting?waiting+' waiting. They send by themselves when there is signal and this app is open. To send now, tap the light blue button at the top.':'Everything here has reached the office.';
   const day=visit?visit.date:ymd(),n={},all={i:0,a:0};
-  ps.filter(p=>p.date===day&&(!visit||p.location===visit.loc)).forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++}});
+  ps.filter(p=>p.date===day&&(!visit||p.location===visit.loc)&&p.change!=='remove'&&!p.gone).forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++}});
   const line=([k,c])=>`<tr><td>${esc(k)}</td><td>${c.i}</td><td>${c.a}</td><td>${c.i-c.a}</td></tr>`,rows=Object.entries(n).sort();
   $('sum').innerHTML=rows.length?`<p class="say" style="margin-top:0">${esc((visit?visit.loc+', ':'')+us(day))}</p><table><tr><th>Client</th><th>Inspected</th><th>Approved</th><th>Rejected</th></tr>${rows.map(line).join('')}${rows.length>1?line(['All clients',all]).replace('<tr>','<tr style="font-weight:600">'):''}</table>`:'<p class="say" style="margin:0">No pieces yet for this clinic.</p>';
-  const row=p=>`<div class="row"><div><b>${esc(p.client)}</b><small>${p.noCard?'No card, '+esc(p.item):'Card '+esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.idNum?`<small>ID # ${esc(p.idNum)}</small>`:p.noLabel?'<small>No ID label on the piece</small>':needs(p.client)?'<small style="color:var(--red)">ID # is blank</small>':''}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}</div>${p.sent?'<span class="tag">Sent ✓</span>':`<button type="button" data-edit="${esc(p.id)}">Fix</button><span class="tag w">Waiting</span>`}</div>`;
+  const row=p=>`<div class="row"><div><b>${esc(p.client)}</b><small>${p.noCard?'No card, '+esc(p.item):'Card '+esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.idNum?`<small>ID # ${esc(p.idNum)}</small>`:p.noLabel?'<small>No ID label on the piece</small>':needs(p.client)?'<small style="color:var(--red)">ID # is blank</small>':''}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}${p.locked?`<small class="bad">${esc(p.locked)}</small>`:p.inv?`<small>On invoice ${esc(p.inv)}</small>`:''}</div>${p.change==='remove'?'<span class="tag w">Removing</span>':(p.locked||p.inv?'':`<button type="button" data-edit="${esc(p.id)}">Fix</button>`)+(p.gone?'':p.sent?'<span class="tag">Sent ✓</span>':'<span class="tag w">'+(p.change?'Fix waiting':'Waiting')+'</span>')}</div>`;
   const wait=ps.filter(p=>!p.sent),done=ps.filter(p=>p.sent).slice(0,60);
-  $('log').innerHTML=(wait.length?'<h3>Waiting to send</h3>'+wait.map(row).join(''):'')+(done.length?'<h3>Sent to the office</h3><p class="say" style="margin-top:0">This is only a list. The photos have left this phone. It clears after 7 days.</p>'+done.map(row).join(''):'');
+  $('log').innerHTML=(wait.length?'<h3>Waiting to send</h3>'+wait.map(row).join(''):'')+(done.length?'<h3>Sent to the office</h3><p class="say" style="margin-top:0">Tap Fix to change a piece or remove it. This works until the office makes the invoice. Pieces leave this list after 7 days.</p>'+done.map(row).join(''):'');
 }
 $('state').onclick=()=>{if(conn){toast(waiting?'Sending…':'Nothing is waiting');sync(true)}};
-$('log').onclick=async e=>{const b=e.target.closest('[data-edit]');if(!b)return;
+$('log').onclick=e=>fixIt(e);
+const labelOf=p=>p.status==='Rejected'?String(p.reason||'').replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', '):p.comment||'';
+const atOffice=p=>!!(p&&(p.sent||p.change));
+/* What the form says now, without photos. Taken when a fix opens and again when it is saved, so only what he changed goes to the office. */
+const WAS=['client','card','sku','noCard','item','status','reason','comment','notes','idNum','noLabel','delivered'];
+function formNow(){const rej=result==='Rejected',c=client(),need=needs(c);return{client:c,card:noCard?'':$('card').value.trim(),sku:noCard?'':$('sku').value.trim(),noCard,item:fixItem($('item').value),status:result,reason:rej?why:'',comment:$('comment').value.trim(),notes:$('notes').value.trim(),idNum:need&&!noLabel?$('idNum').value.trim().toUpperCase():'',noLabel:need&&noLabel,delivered:$('delivered').value}}
+async function fixIt(e){const b=e.target.closest('[data-edit]');if(!b)return;
   if(busyId===b.dataset.edit){toast('That piece is being sent right now');return}
   if(dirty()&&!confirm('Drop the piece you are working on?'))return;
-  const p=await getPiece(b.dataset.edit);if(!p||p.sent)return;
-  editing=p.id;visit={date:p.date,loc:p.location};showVisit();
+  const p=await getPiece(b.dataset.edit);if(!p||p.locked||p.inv||p.change==='remove')return;goBack=null;
+  if(editing)resetPiece();if(!back)back={v:visit};editing=p.id;visit={date:p.date,loc:p.location};showVisit();
   resetPiece(true);setWho(p.client);result=p.status;why=p.reason;idPhoto=p.idPhoto||'';noLabel=!!p.noLabel;noCard=!!p.noCard;tagPhoto=p.tagPhoto;shots=[...p.photos];extra={...p.extra};showMore();
   for(const k of['card','sku','item','notes','idNum','comment','delivered'])$(k).value=p[k]||'';
-  drawWho();drawResult();drawShots();showTag();drawCard();keep();$('ptitle').textContent='Fix this piece';$('clear').textContent='Delete';scrollTo(0,0)};
+  cut=[...(p.change==='fix'&&p.cut||[])];inOffice=atOffice(p)?Math.max(0,(p.atOffice||0)-cut.length):0;fixWas=atOffice(p)?p.was||formNow():null;
+  drawWho();drawResult();drawShots();showTag();drawCard();keep();fixing(p);$('day').innerHTML='';scrollTo(0,0)}
+function fixing(p){const o=atOffice(p);$('ptitle').textContent='Fix this piece';$('clear').textContent=o?'Remove':'Delete';$('save').textContent=o?'Send the fix':'Send piece';$('nofix').hidden=false;
+  if(o){say('The office already has the photos for this piece. Take a photo only to add one, or to replace the tag photo.');saySay('Take this photo again only to replace the one the office has.');loadOffice(p.id)}}
+/* The clinic photos the office has, so a wrong one can be taken out. */
+async function loadOffice(id){const me=pieceRun,s=$('offsay');s.hidden=false;s.textContent='Loading the photos the office has…';
+  try{const r=await call({action:'pics',id});if(me!==pieceRun)return;if(!r.ok)throw new Error(r.error);
+    offPics=r.photos.filter(x=>x.kind==='Clinic').map(x=>({id:x.id,src:x.data?'data:image/jpeg;base64,'+x.data:''}));inOffice=offPics.filter(x=>!cut.includes(x.id)).length;s.textContent=offPics.length?'Photos marked Sent are already at the office. Tap the red ✕ to take out a wrong one.':'The office has no clinic photo for this piece.';drawShots();keep()}
+  catch(e){if(me===pieceRun)s.textContent='The photos the office has did not load. You can still add new ones.'}}
+$('nofix').onclick=()=>{resetPiece();list();if(goBack)returnTo();else scrollTo(0,0)};
+
+/* ---------- check my day: what the office really has for this clinic ---------- */
+const missing=p=>[!p.noCard&&!p.card&&'No card #',!p.noCard&&!p.sku&&'No SKU',!p.item&&'No piece type',!p.noCard&&!p.tag&&'No tag photo',!p.noCard&&!p.style&&'Vendor style not read. Retake the tag if you can',!p.photos&&'No clinic photo',!p.status&&'Not marked Approved or Rejected',p.status==='Rejected'&&!p.reason&&'No rejection reason',needs(p.client)&&!p.noLabel&&!p.idNum&&'No ID #'].filter(Boolean);
+const cardOf=p=>p.noCard?'No card, '+(p.item||'no piece type'):'Card '+(p.card||'none');
+/* The office may have corrected, moved or removed something. The phone learns it here. */
+async function learn(r,v){const at=new Map(r.pieces.map(p=>[p.id,p])),moved=new Map((r.elsewhere||[]).map(p=>[p.id,p])),every=await allPieces(),gone=[];
+  for(const p of every){if(!p.sent||p.id===editing)continue;const o=at.get(p.id),m=moved.get(p.id);
+    if(o){const n={...p,date:v.date,location:v.loc,locked:'',gone:false,atOffice:o.photos,inv:o.inv};for(const k of WAS)n[k]=o[k];n.label=labelOf(n);await putPiece(n)}
+    else if(m)await putPiece({...p,date:m.date,location:m.location});
+    else if(p.date===v.date&&p.location===v.loc){gone.push(p);if(!p.gone)await putPiece({...p,gone:true,locked:'The office took this piece out of the Logbook.'})}}
+  const mine=(await allPieces()).filter(p=>p.date===v.date&&p.location===v.loc);return{mine,stuck:mine.filter(p=>!p.sent),gone}}
+async function askDay(v){const ids=(await allPieces()).filter(p=>p.sent&&p.date===v.date&&p.location===v.loc).map(p=>p.id),r=await call({action:'day',date:v.date,loc:v.loc,ids});if(!r.ok)throw new Error(r.error==='key'?'The setup key was replaced. Ask the office for the new one.':r.error);return r}
+const isGood=p=>!!p.reviewed&&!/changed by the office/.test(p.reviewed),lookedAt=l=>{const n=l.filter(isGood).length;return n?n+' of '+l.length+' marked Looks good':'Marking pieces Looks good is optional.'};
+const noNet=e=>e instanceof TypeError||e.name==='AbortError';
+$('daybtn').onclick=async()=>{const b=$('daybtn'),box=$('day'),v=back?back.v:visit;if(b.disabled)return;
+  if(!v){toast('Choose the clinic first');return}
+  b.disabled=true;b.textContent='Checking…';
+  try{
+    await sync();while(sending)await new Promise(r=>setTimeout(r,200));
+    const r=await askDay(v),{mine,stuck,gone}=await learn(r,v),own=new Map(mine.filter(p=>p.sent&&!p.locked&&!p.inv).map(p=>[p.id,p])),k=r.pieces.length,n={},all={i:0,a:0,r:0};
+    r.pieces.forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0,r:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++;if(p.status==='Rejected')x.r++}});
+    const todo=r.pieces.filter(p=>missing(p).length),line=([c,x])=>`<tr><td>${esc(c)}</td><td>${x.i}</td><td>${x.a}</td><td>${x.r}</td></tr>`,rows=Object.entries(n).sort();
+    box.className=todo.length||stuck.length?'todo':'';
+    box.innerHTML=`<h3>The office has ${k} piece${k===1?'':'s'}</h3><p class="say" style="margin:0 0 6px">${esc(v.loc+', '+us(v.date))}</p>`+(k?`<div class="count"><table><tr><th>Client</th><th>Inspected</th><th>Approved</th><th>Rejected</th></tr>${rows.map(line).join('')}${rows.length>1?line(['All clients',all]).replace('<tr>','<tr style="font-weight:600">'):''}</table></div>`:'')
+      +(stuck.length?`<p><b>${stuck.length} still on this device.</b> Stay on Wi-Fi until the top says All sent, then check again.</p>`:'')+(gone.length?`<p class="say">${gone.length} taken out by the office: ${esc(gone.map(cardOf).join('; '))}</p>`:'')
+      +(todo.length?`<h3>${todo.length} to look at</h3>`+todo.map(p=>`<div class="row"><div><b>${esc(p.client)}</b><small>${esc(cardOf(p))}</small><small class="bad">${esc(missing(p).join('. '))}</small>${p.inv?`<small>On invoice ${esc(p.inv)}</small>`:own.has(p.id)?'':'<small>Fix it on the device that sent it, or call the office.</small>'}</div>${own.has(p.id)&&!p.inv?`<button type="button" data-edit="${esc(p.id)}">Fix</button>`:''}</div>`).join(''):k&&!stuck.length?'<p><b>Nothing is missing. ✓</b></p>':'')
+      +(k?`<button type="button" class="main" id="dayall">${k===1?'Look at the piece':'Look through all '+k+' pieces'}</button><p class="say" id="dayn">${esc(lookedAt(r.pieces))}</p>`:'')
+      +'<p class="say">Count your cards. If the number does not match, a piece was not entered.</p>';
+    await list()}
+  catch(e){box.className='todo';box.innerHTML=`<p>${esc(noNet(e)?'Could not reach the office. Your pieces are safe on this device. Check again when you have signal.':e.message)}</p>`}
+  finally{b.disabled=false;b.textContent='Check my day'}};
+$('day').onclick=e=>e.target.closest('#dayall')?openReview():fixIt(e);
+
+/* ---------- the review: every piece of the clinic, with the photos the office really has ---------- */
+let rv={at:null,list:[],pics:new Map(),mine:new Map()},goBack=null,eye=null,busyPics=0,wantPics=[];const near=new Set();
+const dropPics=id=>{const g=rv.pics.get(id);if(Array.isArray(g))g.forEach(x=>x.url&&URL.revokeObjectURL(x.url));rv.pics.delete(id)};
+async function openReview(toId){const b=$('dayall');if(b){b.disabled=true;b.textContent='Opening…'}
+  try{const v=toId?rv.at:back?back.v:visit,r=await askDay(v);
+    if(!rv.at||rv.at.date!==v.date||rv.at.loc!==v.loc)for(const id of[...rv.pics.keys()])dropPics(id);
+    rv.at={...v};rv.list=r.pieces;const{mine}=await learn(r,v);rv.mine=new Map(mine.map(p=>[p.id,p]));await list();
+    $('revt').textContent='Clinic, '+us(v.date);count();
+    $('revlist').innerHTML='<p class="say">These are the photos and details the office has. Tap a photo to see it larger. Looks good is optional. It tells the office you checked that piece.</p>'+rv.list.map(p=>`<article class="rv" data-id="${esc(p.id)}"></article>`).join('');
+    $('rev').hidden=false;document.body.style.overflow='hidden';near.clear();
+    if(eye)eye.disconnect();
+    /* Photos are drawn only near where he is looking. A full clinic at once is too much for an iPad. */
+    eye=new IntersectionObserver(l=>l.forEach(x=>{const id=x.target.dataset.id;if(x.isIntersecting){near.add(id);if(Array.isArray(rv.pics.get(id)))drawPics(id);else getPics(id)}else if(near.delete(id)){wantPics=wantPics.filter(w=>w!==id);drawPics(id)}}),{root:$('rev'),rootMargin:'1200px 0px'});
+    for(const p of rv.list){card(p.id);eye.observe(art(p.id))}
+    const go=toId&&art(toId);$('rev').scrollTop=go?go.offsetTop-110:0;if(toId&&!go)toast('That piece is no longer in this clinic.')}
+  catch(e){toast(noNet(e)?'Could not reach the office. Try again when you have signal.':e.message)}
+  finally{if(b){b.disabled=false;b.textContent=rv.list.length===1?'Look at the piece':'Look through all '+rv.list.length+' pieces'}}}
+const art=id=>[...$('revlist').children].find(x=>x.dataset.id===id),piece=id=>rv.list.find(p=>p.id===id);
+function count(){$('revn').textContent=rv.list.length+(rv.list.length===1?' piece. ':' pieces. ')+lookedAt(rv.list)}
+function card(id,msg='',bad=false){const p=piece(id),a=art(id);if(!p||!a)return;const m=missing(p),own=rv.mine.get(id),wait=own&&!own.sent,row=(t,v,c)=>v?`<dt>${t}</dt><dd${c?' class="n"':''}>${esc(v)}</dd>`:'',shown=p.tag+p.photos+p.idPic;
+  a.className='rv'+(isGood(p)?' good':m.length?' bad':'');
+  const st=msg||(wait?'Your fix has not been sent yet. It goes by itself when there is signal.':p.reviewed?(isGood(p)?'You checked it '+p.reviewed:'The office changed this after you checked it.'):''),ap=p.status==='Approved';
+  a.innerHTML=`<div class="ph" style="--first:${shown?1:0};--rows:${Math.ceil(Math.max(0,shown-1)/2)}"></div><div><h3>${esc(p.client)}</h3><p class="res ${ap?'a':'r'}">${esc(p.status||'Not marked')}</p>${p.reason?`<p class="why">${esc(labelOf(p))}</p>`:''}
+    <dl>${row('Card #',p.noCard?'No card provided':p.card||'none',!p.noCard)}${p.noCard?'':row('SKU',p.sku||'none',1)}${row('Piece type',p.item)}${row('ID #',p.noLabel?'No ID label found':p.idNum)}${row('Style',p.style)}${row('Finish',p.finish)}${row('Color',p.color)}${row('Delivered',/^\d{4}-\d\d-\d\d$/.test(p.delivered)?us(p.delivered):p.delivered)}${row('Comment',p.comment)}${row('Notes',p.notes)}${row('Invoice',p.inv)}</dl>${m.length?`<p class="miss">${esc(m.join('. '))}</p>`:''}
+    <p class="st${bad?' bad':''}" role="status">${esc(st)}</p><div class="act"><button type="button" data-good aria-pressed="${isGood(p)}"${wait?' disabled':''}>${isGood(p)?'Looks good ✓':'Looks good'}</button>${p.inv||!own||own.locked||own.change==='remove'?'':`<button type="button" data-edit="${esc(id)}">Fix</button>`}</div></div>`;
+  drawPics(id)}
+function drawPics(id){const a=art(id);if(!a)return;const g=rv.pics.get(id),b=a.querySelector('.ph');
+  b.innerHTML=!near.has(id)||!g?'<p class="none">Loading the photos…</p>':g==='no'?'<button type="button" class="none" data-again>The photos did not load. Tap to try again.</button>':g.length?g.map((x,n)=>x.url?`<button type="button" data-big="${n}"><img src="${x.url}" alt="${esc(x.kind)} photo" decoding="async"><span>${esc(x.kind)}</span></button>`:`<p class="none">${esc(x.kind)} photo is missing in Drive</p>`).join(''):'<p class="none">No photos</p>'}
+/* Two pieces at a time, only as he scrolls to them. */
+function getPics(id){if(Array.isArray(rv.pics.get(id))||wantPics.includes(id))return;wantPics.push(id);nextPics()}
+async function nextPics(){if($('rev').hidden){wantPics=[];return}if(busyPics>1||!wantPics.length)return;const id=wantPics.shift(),at=rv.at;busyPics++;rv.pics.delete(id);drawPics(id);
+  let g='no';try{const r=await call({action:'pics',id});if(r.ok)g=r.photos.map(x=>({kind:x.kind,url:x.data?URL.createObjectURL(new Blob([Uint8Array.from(atob(x.data),c=>c.charCodeAt(0))],{type:'image/jpeg'})):''}))}catch(e){}
+  busyPics--;if(at===rv.at||(rv.at&&piece(id))){dropPics(id);rv.pics.set(id,g);drawPics(id)}else if(Array.isArray(g))g.forEach(x=>x.url&&URL.revokeObjectURL(x.url));nextPics()}
+/* One save at a time for each piece, so two quick taps never cross. */
+const lineUp=new Map();
+function mark(id,good){const go=(lineUp.get(id)||Promise.resolve()).then(async()=>{const p=piece(id),a=art(id);if(!p||!a)return;
+    const st=a.querySelector('.st');st.className='st';st.textContent='Saving…';
+    try{const r=await call({action:'review',id,sig:p.sig,good});if(r.piece){rv.list[rv.list.indexOf(p)]=r.piece;if(r.changed&&r.piece.tag+r.piece.photos+r.piece.idPic!==p.tag+p.photos+p.idPic){dropPics(id);getPics(id)}}
+      card(id,r.ok?good?'':'Mark taken off.':r.error,!r.ok);count()}
+    catch(e){st.className='st bad';st.textContent='No signal, so this was not saved. Tap Looks good again later.'}});lineUp.set(id,go.catch(()=>{}))}
+$('revlist').onclick=async e=>{const a=e.target.closest('.rv');if(!a)return;const id=a.dataset.id,b=e.target.closest('button');if(!b)return;
+  if(b.dataset.big!==undefined){$('big').querySelector('img').src=b.querySelector('img').src;$('big').hidden=false}
+  else if('again'in b.dataset)getPics(id);
+  else if('good'in b.dataset)mark(id,b.getAttribute('aria-pressed')!=='true');
+  else if(b.dataset.edit){await(lineUp.get(id)||0);await fixIt(e);if(editing===id){goBack=id;dropPics(id);shut()}}};
+function shut(){$('rev').hidden=true;$('big').hidden=true;document.body.style.overflow='';wantPics=[];if(eye)eye.disconnect()}
+$('big').onclick=()=>{$('big').hidden=true};
+$('revdone').onclick=()=>{shut();for(const id of[...rv.pics.keys()])dropPics(id);const p=$('dayn');if(p)p.textContent=lookedAt(rv.list)};
+/* After a fix that began in the review, send it and go back to the same place. */
+async function returnTo(){const id=goBack;if(!id)return;goBack=null;await sync();while(sending)await new Promise(r=>setTimeout(r,200));await openReview(id)}
 
 /* ---------- connect ---------- */
 $('join').onclick=async()=>{
@@ -307,7 +435,7 @@ function showVisit(edit){
   $('locolab').hidden=$('loc').value!=='*';
 }
 $('loc').onchange=()=>{$('locolab').hidden=$('loc').value!=='*';if(!$('locolab').hidden){$('loco').value='';$('loco').focus()}};
-$('vedit').onclick=()=>{showVisit(true);scrollTo(0,0)};
+$('vedit').onclick=()=>{if(fixWas){toast('Finish or leave this fix first');return}showVisit(true);scrollTo(0,0)};
 $('vdone').onclick=()=>{
   const loc=$('loc').value==='*'?$('loco').value.trim():$('loc').value,m=$('vmsg');
   const miss=!loc?'Choose the location.':!$('date').value?'Choose the date.':'';
@@ -344,7 +472,7 @@ $('nocard').onclick=()=>{
   if(!noCard&&(tagPhoto||$('card').value||$('sku').value)&&!confirm('This removes the tag photo, card # and SKU from this piece. Continue?'))return;
   noCard=!noCard;ocrRun++;
   if(noCard){tagPhoto='';extra={};$('card').value='';$('sku').value='';$('nums').innerHTML='';if(autoWho){setWho('');autoWho=false}askWho=!client();result='Rejected'}
-  else{result='';why='';say('Get the whole tag in the picture, barcode included.')}
+  else{if(!fixWas){result='';why=''}say('Get the whole tag in the picture, barcode included.')}
   showTag();showMore();drawWho();drawResult();drawCard()};
 $('types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){$('item').value=$('item').value===b.dataset.t?'':b.dataset.t;drawCard()}};
 /* The factory staples an ID label under every piece. The office sets which clients need it; normally all of them. */
@@ -406,59 +534,68 @@ function marks(){
   const m=(id,ok,yes,no)=>{$(id).textContent=ok?yes:no;$(id).className='ok'+(ok?' done':'')};
   m('k1',noCard?$('item').value.trim():$('card').value.trim()||$('sku').value.trim(),'Done ✓',noCard?'Piece type needed':'Card # or SKU needed');m('k2',client(),'Done ✓','Choose one');
   m('k3',result,'Done ✓','Tap one');m('k5',why,'Done ✓','Tap one');m('k7',$('idNum').value.trim()||noLabel,'Done ✓','ID # needed');
-  m('k4',shots.length,shots.length+' of 8','Optional, up to 8');$('tagbox').classList.toggle('has',!!tagPhoto);drawLabel();
+  m('k4',shots.length||inOffice,(shots.length+inOffice)+' of 8'+(inOffice?', '+inOffice+' at the office':''),'Optional, up to 8');$('tagbox').classList.toggle('has',!!tagPhoto||!!fixWas);drawLabel();
 }
 $('res').onclick=e=>{const b=e.target.closest('[data-r]');if(b){result=b.dataset.r;drawResult()}};
 $('why').onclick=e=>{const b=e.target.closest('[data-y]');if(b){why=why===b.dataset.y?'':b.dataset.y;drawResult()}};
-const dirty=()=>!!(noCard||tagPhoto||who||shots.length||result||$('card').value||$('sku').value||$('idNum').value||idPhoto||$('comment').value||$('delivered').value);
-function showTag(){$('tagimg').hidden=!tagPhoto;if(tagPhoto)$('tagimg').src=tagPhoto;else $('tagimg').removeAttribute('src');$('tagtxt').textContent=tagPhoto?'Retake the tag photo':'Photograph the tag'}
-function drawShots(){$('shots').innerHTML=shots.map((s,i)=>`<div class="th"><img src="${s}" alt="Clinic photo ${i+1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i+1}"></button></div>`).join('')+(shots.length<8?'<label class="btn add" aria-label="Add a clinic photo"><input type="file" id="shot" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>':'')}
+const dirty=()=>!!(editing||noCard||tagPhoto||who||shots.length||result||$('card').value||$('sku').value||$('idNum').value||idPhoto||$('comment').value||$('delivered').value);
+function showTag(){$('tagimg').hidden=!tagPhoto;if(tagPhoto)$('tagimg').src=tagPhoto;else $('tagimg').removeAttribute('src');$('tagtxt').textContent=tagPhoto||fixWas?'Retake the tag photo':'Photograph the tag'}
+function drawShots(){$('shots').innerHTML=offPics.filter(x=>!cut.includes(x.id)).map(x=>`<div class="th">${x.src?`<img class="off" src="${x.src}" alt="Clinic photo at the office">`:''}<em>Sent</em><button type="button" data-cut="${esc(x.id)}" aria-label="Take out this photo"></button></div>`).join('')+shots.map((s,i)=>`<div class="th"><img src="${s}" alt="Clinic photo ${i+1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i+1}"></button></div>`).join('')+(shots.length+inOffice<8?'<label class="btn add" aria-label="Add a clinic photo"><input type="file" id="shot" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>':'')}
 function say(t,bad){$('ocr').textContent=t;$('ocr').className='say'+(bad?' bad':'')}
 function resetPiece(keepEdit){
-  ocrRun++;pieceRun++;if(!keepEdit)editing=null;who='';result='';why='';idPhoto='';noLabel=false;noCard=false;idRun++;saySay('');$('idnums').innerHTML='';tagPhoto='';shots=[];extra={};autoWho=false;askWho=false;showMore();
+  ocrRun++;pieceRun++;if(!keepEdit){editing=null;if(back){visit=back.v;back=null;showVisit()}}fixWas=null;inOffice=0;offPics=[];cut=[];$('offsay').hidden=true;$('nofix').hidden=true;$('save').textContent='Send piece';who='';result='';why='';idPhoto='';noLabel=false;noCard=false;idRun++;saySay('');$('idnums').innerHTML='';tagPhoto='';shots=[];extra={};autoWho=false;askWho=false;showMore();
   for(const k of FIELDS)$(k).value='';
   $('nums').innerHTML='';say('Get the whole tag in the picture, barcode included.');$('ptitle').textContent='Tag';$('clear').textContent='Clear';
   drawWho();drawResult();drawShots();showTag();drawCard();keep();
 }
 /* The piece being typed survives if the iPhone closes the app (this can happen while the camera is open). */
 let keepT;
-function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,who,result,why,idPhoto,noLabel,noCard,tagPhoto,shots,extra,autoWho,askWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
+function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,fixWas,inOffice,cut,back,who,result,why,idPhoto,noLabel,noCard,tagPhoto,shots,extra,autoWho,askWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
 async function restore(){
   const d=await kv('draft');if(!d||!d.visit)return;
-  if(d.editing){const p=await getPiece(d.editing);if(!p||p.sent)return}
-  visit=d.visit;showVisit();resetPiece();editing=d.editing;who=d.who||'';result=d.result||'';why=d.why||'';idPhoto=d.idPhoto||'';noLabel=!!d.noLabel;noCard=!!d.noCard;tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;askWho=!!d.askWho;showMore();
+  let ep=null;if(d.editing){ep=await getPiece(d.editing);if(!ep||ep.locked||ep.inv||ep.change==='remove'||(ep.sent&&!d.fixWas))return}
+  visit=d.visit;showVisit();resetPiece();editing=d.editing;fixWas=d.fixWas||null;inOffice=d.inOffice||0;cut=d.cut||[];back=d.back||null;who=d.who||'';result=d.result||'';why=d.why||'';idPhoto=d.idPhoto||'';noLabel=!!d.noLabel;noCard=!!d.noCard;tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;askWho=!!d.askWho;showMore();
   FIELDS.forEach((k,i)=>$(k).value=d.f[i]||'');drawWho();drawResult();drawShots();showTag();drawCard();keep();
-  if(editing){$('ptitle').textContent='Fix this piece';$('clear').textContent='Delete'}
+  if(ep)fixing(ep)
 }
 $('piece').addEventListener('input',()=>keep());$('piece').addEventListener('click',()=>keep());
 $('clear').onclick=async()=>{
-  if(editing){if(!confirm('Delete this waiting piece from the phone? It has not reached the office.'))return;await delPiece(editing);resetPiece();list();return}
+  const o=editing?await getPiece(editing):null;
+  if(atOffice(o)){if(!confirm('Remove '+cardOf(o)+' from the office Logbook? Use this only if it was sent by mistake.'))return;
+    await putPiece({...o,change:'remove',changeId:uid(),first:o.first||o.sent,sent:0,was:null,again:null,tagPhoto:'',idPhoto:'',photos:[],error:''});resetPiece();await list();toast('Removing the piece');if(goBack)returnTo();else sync();return}
+  if(editing){if(!confirm(o&&o.tried?'Delete this waiting piece?':'Delete this waiting piece from the phone? It has not reached the office.'))return;
+    if(o&&o.tried)await putPiece({...o,change:'remove',changeId:uid(),tagPhoto:'',idPhoto:'',photos:[],error:''});else await delPiece(editing); // an earlier try may have arrived
+    resetPiece();await list();sync();return}
   if(!dirty()||confirm('Clear this piece?'))resetPiece();
 };
 $('save').onclick=async()=>{
   if(saving)return;
-  const need=(t,id)=>{toast(t);$(id).scrollIntoView({block:id==='card'?'center':'start'});if(id!=='card')scrollBy(0,-130)};
+  const need=(t,id)=>{toast(t);const mid=id==='card'||id==='item';$(id).scrollIntoView({block:mid?'center':'start'});if(!mid)scrollBy(0,-130)};
   if(noCard){if(!$('item').value.trim())return need('Choose the piece type','tagbox')}
   else if(!$('card').value.trim()&&!$('sku').value.trim())return need('Enter the card # or SKU. If there is none, tap No card on this piece','card');
   if(!client()){askWho=true;drawWho();return need('Choose the client for this piece','whobox')}
   if(!result)return need('Tap Approved or Rejected','resbox');
   if(noCard&&result!=='Rejected')return need('A piece with no card can only be Rejected','resbox');
   if(result==='Rejected'&&!why)return need('Tap the reason it was rejected','whybox');
-  if(needs(client())&&!$('idNum').value.trim()&&!noLabel&&!confirm(idPhoto?'The ID # is blank. Send this piece anyway? The office can type it in from the photo.':'This piece has no ID label photo and no ID #. Send it anyway?'))return need('Photograph the ID label','idbox');
+  if(!$('item').value.trim()&&!confirm('The piece type is blank. Send it anyway?'))return need('Type the piece type','item');
+  if(!fixWas&&needs(client())&&!$('idNum').value.trim()&&!noLabel&&!confirm(idPhoto?'The ID # is blank. Send this piece anyway? The office can type it in from the photo.':'This piece has no ID label photo and no ID #. Send it anyway?'))return need('Photograph the ID label','idbox');
   const cn=$('card').value.trim(),sn=$('sku').value.trim();
   if(cn&&!/^7\d{7}$/.test(cn)&&!confirm('Card # '+cn+' does not look right. Card numbers have 8 digits and start with 7. Send it anyway?'))return need('Check the card # against the tag','card');
   if(sn&&!/^\d{7}$/.test(sn)&&!confirm('SKU '+sn+' does not look right. SKUs have 7 digits. Send it anyway?'))return need('Check the SKU against the tag','card');
   saving=true;$('save').disabled=true;
   try{
     const old=editing?await getPiece(editing):null,card=$('card').value.trim();
-    if(!old&&card&&(await allPieces()).some(p=>p.card===card&&p.date===visit.date)&&!confirm('Card '+card+' is already in this clinic. Send it again?'))return;
-    const rej=result==='Rejected';
-    const p={id:old?old.id:uid(),made:old?old.made:Date.now(),date:visit.date,client:client(),location:visit.loc,card,sku:$('sku').value.trim(),item:fixItem($('item').value),
-      status:result,reason:rej?why:'',comment:$('comment').value.trim(),notes:$('notes').value.trim(),
-      idNum:needs(client())?$('idNum').value.trim().toUpperCase():'',noLabel:needs(client())&&noLabel,noCard,idPhoto:needs(client())?idPhoto:'',delivered:$('delivered').value,extra,tagPhoto,photos:shots,sent:0,error:''};
-    p.label=rej?why.replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', '):p.comment;
-    const name=p.client;await putPiece(p);     // saved on the phone first, always
-    resetPiece();await list();scrollTo(0,0);toast(name+' piece saved. Ready for the next one.');sync();
+    if(card&&(!old||(fixWas&&fixWas.card!==card))&&(await allPieces()).some(p=>p.id!==editing&&p.card===card&&p.date===visit.date&&p.change!=='remove'&&!p.gone)&&!confirm('Card '+card+' is already in this clinic. Send it again?'))return;
+    const p={id:old?old.id:uid(),made:old?old.made:Date.now(),date:visit.date,location:visit.loc,...formNow(),idPhoto:needs(client())&&!noLabel?idPhoto:'',extra,tagPhoto:noCard?'':tagPhoto,photos:shots,sent:0,error:''};
+    p.label=labelOf(p);
+    if(atOffice(old)){
+      Object.assign(p,{change:'fix',changeId:uid(),first:old.first||old.sent,atOffice:old.atOffice||0,was:fixWas,cut});
+      // A fix he changes again before it was confirmed: the first try may have been saved already.
+      if(old.change&&old.tried){const b=old.again||{ids:[],keys:[]};p.again={ids:[...b.ids,old.changeId],keys:[...new Set([...b.keys,...WAS.filter(k=>String(old[k]||'')!==String((old.was||{})[k]||''))])]}}else if(old.again)p.again=old.again;
+      if(!p.tagPhoto&&!p.idPhoto&&!p.photos.length&&!cut.length&&!p.again&&WAS.every(k=>String(p[k]||'')===String(fixWas[k]||''))){await putPiece({...p,sent:p.first,change:'',was:null,cut:null});resetPiece();await list();toast('Nothing was changed');if(goBack)returnTo();else scrollTo(0,0);return}
+    }else if(old&&old.tried)p.redo=true; // it may have reached the office without the phone hearing back
+    const name=p.client,fix=atOffice(old);await putPiece(p);     // saved on the phone first, always
+    resetPiece();await list();scrollTo(0,0);toast(fix?name+' piece fixed. Sending it to the office.':name+' piece saved. Ready for the next one.');if(goBack)returnTo();else sync();
   }catch(e){toast('The phone could not save this piece: '+(e.message||e))}
   finally{saving=false;$('save').disabled=false}
 };
@@ -677,8 +814,8 @@ $('tag').onchange=async e=>{
 };
 let box='card';for(const k of['card','sku'])$(k).onfocus=()=>box=k;
 $('nums').onclick=e=>{const b=e.target.closest('[data-n]');if(b)$(box).value=b.dataset.n};
-$('shots').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const me=pieceRun;try{const s=small(await loadImg(f),1200,.68);if(me!==pieceRun||shots.length>7)return;shots.push(s);drawShots();keep()}catch(x){toast(x.message)}};
-$('shots').onclick=e=>{const b=e.target.closest('[data-x]');if(b){shots.splice(+b.dataset.x,1);drawShots()}};
+$('shots').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const me=pieceRun;try{const s=small(await loadImg(f),1200,.68);if(me!==pieceRun||shots.length+inOffice>7)return;shots.push(s);drawShots();keep()}catch(x){toast(x.message)}};
+$('shots').onclick=e=>{const o=e.target.closest('[data-cut]');if(o){cut.push(o.dataset.cut);inOffice=Math.max(0,inOffice-1);drawShots();keep();return}const b=e.target.closest('[data-x]');if(b){shots.splice(+b.dataset.x,1);drawShots()}};
 
 /* ---------- start ---------- */
 $('ver').textContent='v'+VERSION;
@@ -690,7 +827,7 @@ function open(){
 (async()=>{
   if('serviceWorker'in navigator){
     // When a new version arrives, switch to it, but never in the middle of a piece.
-    if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!conn||!dirty())location.reload()});
+    if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!conn||(!dirty()&&$('rev').hidden))location.reload()});
     navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('ready').textContent='Ready to work with no signal ✓').catch(()=>$('ready').textContent='Not ready for no-signal use yet. Reopen the app on Wi-Fi.');
     $('ready').textContent='Saving the app to this phone. Stay on Wi-Fi…';
   }
