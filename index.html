@@ -117,6 +117,8 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 .rv .miss{color:var(--red);font-weight:600;font-size:15px;margin:0 0 12px}.rv .st{font-size:15px;color:var(--soft);margin:0 0 10px;min-height:1.4em}.rv .st.bad{color:var(--red);font-weight:600}.rv .act{display:flex;gap:10px}.rv .act button{flex:1;min-height:56px}.rv .act [aria-pressed=true]{background:#e6f1e6;color:var(--yes);border-color:var(--yes)}
 @media(min-width:700px){.rv{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}.rv h3{margin-top:0}.rv .ph{--top:300px;--row:170px}}
 #big{position:fixed;inset:0;z-index:8;background:#0b1620;overflow:auto;padding:0;border:0;border-radius:0;display:grid;place-items:center}#big[hidden],#rev[hidden]{display:none}#big img{max-width:100vw;max-height:100vh;max-height:100dvh;display:block}#big span{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 3px #000}
+#qtybox{margin:18px 0 4px}#qtybox[hidden]{display:none}#qtybox b{display:block;font-size:17px;margin-bottom:8px}
+.step{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;max-width:340px}.step button{min-height:60px;font-size:30px;line-height:1;padding:0;justify-content:center;text-align:center}.step input{margin:0;text-align:center;font-size:28px;font-weight:600;min-height:60px}
 </style>
 </head>
 <body>
@@ -162,6 +164,7 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
   <p class="say" id="nocardsay" hidden>Rejected pieces only. Choose the piece type, the client and the reason. Take a clinic photo too, because it is the only way to show which piece it was.</p>
   <label>Piece type<input id="item" list="items" autocapitalize="characters" autocomplete="off" autocorrect="off"></label><datalist id="items"></datalist>
   <div class="picks" id="types" hidden></div>
+  <div id="qtybox" role="group" aria-labelledby="qtyh" hidden><b id="qtyh">How many pieces?</b><div class="step"><button type="button" id="qm" aria-label="One less">−</button><input id="qty" inputmode="numeric" autocomplete="off" aria-labelledby="qtyh" value="1"><button type="button" id="qp" aria-label="One more">+</button></div><p class="say" id="qtysay"></p></div>
   <label class="under">Comment for the report (optional)<input id="comment" autocomplete="off" placeholder="Example: broken zipper"></label>
   <label class="under">Delivery date (optional)<input type="date" id="delivered"></label>
 </section>
@@ -177,6 +180,7 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 </section>
 <section id="whybox" hidden>
   <div class="top"><h2>Why rejected?</h2><span class="ok" id="k5"></span></div>
+  <p class="say" style="margin-top:0">Tap every reason that applies.</p>
   <div id="why"></div>
 </section>
 <section id="idbox" hidden>
@@ -207,7 +211,7 @@ h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
 
 <script>
 'use strict';
-const VERSION='1.4'; // raise this and the number in sw.js together, every time the app changes
+const VERSION='1.5'; // raise this and the number in sw.js together, every time the app changes
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -224,7 +228,7 @@ const putPiece=p=>run('pieces','readwrite',s=>s.put(p)),delPiece=id=>run('pieces
 
 const FIELDS=['card','sku','item','notes','clo','idNum','comment','delivered'];
 let conn=null,cfg=null,visit=null;       // key, lists from the office, current visit
-let who='',result='',why='',idPhoto='',noLabel=false,noCard=false,idRun=0,tagPhoto='',shots=[],extra={},autoWho=false,askWho=false,editing=null,fixWas=null,inOffice=0,offPics=[],cut=[],back=null,saving=false,ocrRun=0,pieceRun=0;
+let who='',result='',why='',idPhoto='',noLabel=false,noCard=false,qty=1,idRun=0,tagPhoto='',shots=[],extra={},autoWho=false,askWho=false,editing=null,fixWas=null,inOffice=0,offPics=[],cut=[],back=null,saving=false,ocrRun=0,pieceRun=0;
 
 /* The rest of the tag is saved for the office's records. Nobody has to type or check it. */
 const EXTRA=['vend','dept','style','finish','color','tagDate'];
@@ -246,9 +250,9 @@ async function sync(loud){
   if(sending){againSoon=true;return}
   sending=true;lastErr='';let n=0,over=0;
   try{
-    const todo=(await allPieces()).filter(p=>!p.sent&&p.id!==editing).sort((a,b)=>a.made-b.made);
+    const todo=(await allPieces()).filter(p=>!p.sent&&p.id!==editing).sort((a,b)=>a.made-b.made);let left=sumOf(todo);
     for(const p of todo){
-      state(todo.length-n);
+      state(left);left-=many(p);
       if(p.id===editing)continue;
       busyId=p.id;let r;if(!p.tried&&navigator.onLine!==false){p.tried=true;await putPiece(p)} // it may arrive without the phone hearing back
       try{r=await call({action:'piece',piece:p})}catch(e){lastErr='net';break}
@@ -257,7 +261,7 @@ async function sync(loud){
       if(!r.ok){lastErr=r.error;if(r.error==='key')break;await putPiece({...p,error:r.error});continue}
       // The office confirmed it, so the photos can leave the phone.
       if(p.change==='remove')await delPiece(p.id);
-      else await putPiece({...p,sent:Date.now(),first:p.first||Date.now(),atOffice:r.photos!==undefined?r.photos:p.photos.length,change:'',was:null,again:null,cut:null,redo:false,tried:false,tagPhoto:'',idPhoto:'',photos:[],error:''});n++;
+      else await putPiece({...p,sent:Date.now(),first:p.first||Date.now(),atOffice:r.photos!==undefined?r.photos:p.photos.length,change:'',was:null,again:null,cut:null,redo:false,tried:false,tagPhoto:'',idPhoto:'',photos:[],error:''});n+=p.change==='remove'?1:many(p);
       if(r.skipped)over+=r.skipped;
       await list();
     }
@@ -279,29 +283,32 @@ function state(sendingN){
 async function list(){
   const old=p=>p.sent&&Date.now()-p.sent>7*864e5,every=(await allPieces()).sort((a,b)=>b.made-a.made),ps=every.filter(p=>!old(p));
   for(const p of every)if(old(p))await delPiece(p.id);
-  waiting=ps.filter(p=>!p.sent).length;state();
+  waiting=sumOf(ps.filter(p=>!p.sent));state();
   $('logmsg').textContent=!ps.length?'Nothing yet.':lastErr==='key'?'The setup key was replaced. Ask the office for the new one.':waiting?waiting+' waiting. They send by themselves when there is signal and this app is open. To send now, tap the light blue button at the top.':'Everything here has reached the office.';
   const day=visit?visit.date:ymd(),n={},all={i:0,a:0};
-  ps.filter(p=>p.date===day&&(!visit||p.location===visit.loc)&&p.change!=='remove'&&!p.gone).forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++}});
+  ps.filter(p=>p.date===day&&(!visit||p.location===visit.loc)&&p.change!=='remove'&&!p.gone).forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0});for(const x of[c,all]){x.i+=many(p);if(p.status==='Approved')x.a+=many(p)}});
   const line=([k,c])=>`<tr><td>${esc(k)}</td><td>${c.i}</td><td>${c.a}</td><td>${c.i-c.a}</td></tr>`,rows=Object.entries(n).sort();
   $('sum').innerHTML=rows.length?`<p class="say" style="margin-top:0">${esc((visit?visit.loc+', ':'')+us(day))}</p><table><tr><th>Client</th><th>Inspected</th><th>Approved</th><th>Rejected</th></tr>${rows.map(line).join('')}${rows.length>1?line(['All clients',all]).replace('<tr>','<tr style="font-weight:600">'):''}</table>`:'<p class="say" style="margin:0">No pieces yet for this clinic.</p>';
-  const row=p=>`<div class="row"><div><b>${esc(p.client)}</b><small>${p.noCard?'No card, '+esc(p.item):'Card '+esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.idNum?`<small>ID # ${esc(p.idNum)}</small>`:p.noLabel?'<small>No ID label on the piece</small>':needs(p.client)?'<small style="color:var(--red)">ID # is blank</small>':''}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}${p.locked?`<small class="bad">${esc(p.locked)}</small>`:p.inv?`<small>On invoice ${esc(p.inv)}</small>`:''}</div>${p.change==='remove'?'<span class="tag w">Removing</span>':(p.locked||p.inv?'':`<button type="button" data-edit="${esc(p.id)}">Fix</button>`)+(p.gone?'':p.sent?'<span class="tag">Sent ✓</span>':'<span class="tag w">'+(p.change?'Fix waiting':'Waiting')+'</span>')}</div>`;
+  const row=p=>`<div class="row"><div><b>${esc(p.client)}</b><small>${p.noCard?'No card, '+esc(p.item)+(many(p)>1?', <b style="display:inline">'+pcs(many(p))+'</b>':''):'Card '+esc(p.card||'none')}</small><small><b style="display:inline;color:var(--${p.status==='Approved'?'yes':'red'})">${esc(p.status)}</b> ${esc(p.label)}</small>${p.idNum?`<small>ID # ${esc(p.idNum)}</small>`:p.noLabel?'<small>No ID label on the piece</small>':needs(p.client)?'<small style="color:var(--red)">ID # is blank</small>':''}<small>${esc(us(p.date))}</small>${p.error&&!p.sent?`<small style="color:var(--red)">${esc(p.error)}</small>`:''}${p.locked?`<small class="bad">${esc(p.locked)}</small>`:p.inv?`<small>On invoice ${esc(p.inv)}</small>`:''}</div>${p.change==='remove'?'<span class="tag w">Removing</span>':(p.locked||p.inv?'':`<button type="button" data-edit="${esc(p.id)}">Fix</button>`)+(p.gone?'':p.sent?'<span class="tag">Sent ✓</span>':'<span class="tag w">'+(p.change?'Fix waiting':'Waiting')+'</span>')}</div>`;
   const wait=ps.filter(p=>!p.sent),done=ps.filter(p=>p.sent).slice(0,60);
   $('log').innerHTML=(wait.length?'<h3>Waiting to send</h3>'+wait.map(row).join(''):'')+(done.length?'<h3>Sent to the office</h3><p class="say" style="margin-top:0">Tap Fix to change a piece or remove it. This works until the office makes the invoice. Pieces leave this list after 7 days.</p>'+done.map(row).join(''):'');
 }
 $('state').onclick=()=>{if(conn){toast(waiting?'Sending…':'Nothing is waiting');sync(true)}};
 $('log').onclick=e=>fixIt(e);
-const labelOf=p=>p.status==='Rejected'?String(p.reason||'').replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', '):p.comment||'';
+const AND='; ',whys=s=>String(s||'').split(/\s*;\s*/).filter(Boolean),one=x=>x.replace(/^(Other|General)\s*\|\s*/,'').replace(/\s*\|\s*/,', ');
+const labelOf=p=>p.status==='Rejected'?whys(p.reason).map(one).join(' + '):p.comment||'';
+const many=p=>Math.max(1,+p.qty||1),pcs=n=>n+(n===1?' piece':' pieces'),sumOf=l=>l.reduce((a,p)=>a+many(p),0);
 const atOffice=p=>!!(p&&(p.sent||p.change));
 /* What the form says now, without photos. Taken when a fix opens and again when it is saved, so only what he changed goes to the office. */
-const WAS=['client','card','sku','noCard','item','status','reason','comment','notes','idNum','noLabel','delivered'];
-function formNow(){const rej=result==='Rejected',c=client(),need=needs(c);return{client:c,card:noCard?'':$('card').value.trim(),sku:noCard?'':$('sku').value.trim(),noCard,item:fixItem($('item').value),status:result,reason:rej?why:'',comment:$('comment').value.trim(),notes:$('notes').value.trim(),idNum:need&&!noLabel?$('idNum').value.trim().toUpperCase():'',noLabel:need&&noLabel,delivered:$('delivered').value}}
+const WAS=['client','card','sku','noCard','item','status','reason','comment','notes','idNum','noLabel','delivered','qty'];
+const group=()=>noCard&&qty>1,noAsk=()=>group()&&!idPhoto&&!$('idNum').value.trim();
+function formNow(){const rej=result==='Rejected',c=client(),need=needs(c);return{client:c,card:noCard?'':$('card').value.trim(),sku:noCard?'':$('sku').value.trim(),noCard,item:fixItem($('item').value),status:result,reason:rej?why:'',comment:$('comment').value.trim(),notes:$('notes').value.trim(),idNum:need&&!noLabel?$('idNum').value.trim().toUpperCase():'',noLabel:need&&(noLabel||noAsk()),delivered:$('delivered').value,qty:noCard?qty:1}}
 async function fixIt(e){const b=e.target.closest('[data-edit]');if(!b)return;
   if(busyId===b.dataset.edit){toast('That piece is being sent right now');return}
   if(dirty()&&!confirm('Drop the piece you are working on?'))return;
   const p=await getPiece(b.dataset.edit);if(!p||p.locked||p.inv||p.change==='remove')return;goBack=null;
   if(editing)resetPiece();if(!back)back={v:visit};editing=p.id;visit={date:p.date,loc:p.location};showVisit();
-  resetPiece(true);setWho(p.client);result=p.status;why=p.reason;idPhoto=p.idPhoto||'';noLabel=!!p.noLabel;noCard=!!p.noCard;tagPhoto=p.tagPhoto;shots=[...p.photos];extra={...p.extra};showMore();
+  resetPiece(true);setWho(p.client);result=p.status;why=p.reason;idPhoto=p.idPhoto||'';noLabel=!!p.noLabel;noCard=!!p.noCard;qty=many(p);tagPhoto=p.tagPhoto;shots=[...p.photos];extra={...p.extra};showMore();
   for(const k of['card','sku','item','notes','idNum','comment','delivered'])$(k).value=p[k]||'';
   cut=[...(p.change==='fix'&&p.cut||[])];inOffice=atOffice(p)?Math.max(0,(p.atOffice||0)-cut.length):0;fixWas=atOffice(p)?p.was||formNow():null;
   drawWho();drawResult();drawShots();showTag();drawCard();keep();fixing(p);$('day').innerHTML='';scrollTo(0,0)}
@@ -315,8 +322,8 @@ async function loadOffice(id){const me=pieceRun,s=$('offsay');s.hidden=false;s.t
 $('nofix').onclick=()=>{resetPiece();list();if(goBack)returnTo();else scrollTo(0,0)};
 
 /* ---------- check my day: what the office really has for this clinic ---------- */
-const missing=p=>[!p.noCard&&!p.card&&'No card #',!p.noCard&&!p.sku&&'No SKU',!p.item&&'No piece type',!p.noCard&&!p.tag&&'No tag photo',!p.noCard&&!p.style&&'Vendor style not read. Retake the tag if you can',!p.photos&&'No clinic photo',!p.status&&'Not marked Approved or Rejected',p.status==='Rejected'&&!p.reason&&'No rejection reason',needs(p.client)&&!p.noLabel&&!p.idNum&&'No ID #'].filter(Boolean);
-const cardOf=p=>p.noCard?'No card, '+(p.item||'no piece type'):'Card '+(p.card||'none');
+const missing=p=>[!p.noCard&&!p.card&&'No card #',!p.noCard&&!p.sku&&'No SKU',!p.item&&'No piece type',!p.noCard&&!p.tag&&'No tag photo',!p.noCard&&!p.style&&'Vendor style not read. Retake the tag if you can',!p.photos&&!p.kid&&'No clinic photo',!p.status&&'Not marked Approved or Rejected',p.status==='Rejected'&&!p.reason&&'No rejection reason',needs(p.client)&&!p.noLabel&&!p.idNum&&'No ID #'].filter(Boolean);
+const cardOf=p=>p.noCard?'No card, '+(p.item||'no piece type')+(many(p)>1?', '+pcs(many(p)):''):'Card '+(p.card||'none');
 /* The office may have corrected, moved or removed something. The phone learns it here. */
 async function learn(r,v){const at=new Map(r.pieces.map(p=>[p.id,p])),moved=new Map((r.elsewhere||[]).map(p=>[p.id,p])),every=await allPieces(),gone=[];
   for(const p of every){if(!p.sent||p.id===editing)continue;const o=at.get(p.id),m=moved.get(p.id);
@@ -325,7 +332,7 @@ async function learn(r,v){const at=new Map(r.pieces.map(p=>[p.id,p])),moved=new 
     else if(p.date===v.date&&p.location===v.loc){gone.push(p);if(!p.gone)await putPiece({...p,gone:true,locked:'The office took this piece out of the Logbook.'})}}
   const mine=(await allPieces()).filter(p=>p.date===v.date&&p.location===v.loc);return{mine,stuck:mine.filter(p=>!p.sent),gone}}
 async function askDay(v){const ids=(await allPieces()).filter(p=>p.sent&&p.date===v.date&&p.location===v.loc).map(p=>p.id),r=await call({action:'day',date:v.date,loc:v.loc,ids});if(!r.ok)throw new Error(r.error==='key'?'The setup key was replaced. Ask the office for the new one.':r.error);return r}
-const isGood=p=>!!p.reviewed&&!/changed by the office/.test(p.reviewed),lookedAt=l=>{const n=l.filter(isGood).length;return n?n+' of '+l.length+' marked Looks good':'Marking pieces Looks good is optional.'};
+const isGood=p=>!!p.reviewed&&!/changed by the office/.test(p.reviewed),lookedAt=l=>{const n=sumOf(l.filter(isGood));return n?n+' of '+sumOf(l)+' marked Looks good':'Marking pieces Looks good is optional.'};
 const noNet=e=>e instanceof TypeError||e.name==='AbortError';
 $('daybtn').onclick=async()=>{const b=$('daybtn'),box=$('day'),v=back?back.v:visit;if(b.disabled)return;
   if(!v){toast('Choose the clinic first');return}
@@ -334,12 +341,12 @@ $('daybtn').onclick=async()=>{const b=$('daybtn'),box=$('day'),v=back?back.v:vis
     await sync();while(sending)await new Promise(r=>setTimeout(r,200));
     const r=await askDay(v),{mine,stuck,gone}=await learn(r,v),own=new Map(mine.filter(p=>p.sent&&!p.locked&&!p.inv).map(p=>[p.id,p])),k=r.pieces.length,n={},all={i:0,a:0,r:0};
     r.pieces.forEach(p=>{const c=n[p.client]||(n[p.client]={i:0,a:0,r:0});for(const x of[c,all]){x.i++;if(p.status==='Approved')x.a++;if(p.status==='Rejected')x.r++}});
-    const todo=r.pieces.filter(p=>missing(p).length),line=([c,x])=>`<tr><td>${esc(c)}</td><td>${x.i}</td><td>${x.a}</td><td>${x.r}</td></tr>`,rows=Object.entries(n).sort();
+    const todo=r.pieces.filter(p=>!p.grp&&missing(p).length),line=([c,x])=>`<tr><td>${esc(c)}</td><td>${x.i}</td><td>${x.a}</td><td>${x.r}</td></tr>`,rows=Object.entries(n).sort();
     box.className=todo.length||stuck.length?'todo':'';
     box.innerHTML=`<h3>The office has ${k} piece${k===1?'':'s'}</h3><p class="say" style="margin:0 0 6px">${esc(v.loc+', '+us(v.date))}</p>`+(k?`<div class="count"><table><tr><th>Client</th><th>Inspected</th><th>Approved</th><th>Rejected</th></tr>${rows.map(line).join('')}${rows.length>1?line(['All clients',all]).replace('<tr>','<tr style="font-weight:600">'):''}</table></div>`:'')
-      +(stuck.length?`<p><b>${stuck.length} still on this device.</b> Stay on Wi-Fi until the top says All sent, then check again.</p>`:'')+(gone.length?`<p class="say">${gone.length} taken out by the office: ${esc(gone.map(cardOf).join('; '))}</p>`:'')
+      +(stuck.length?`<p><b>${sumOf(stuck)} still on this device.</b> Stay on Wi-Fi until the top says All sent, then check again.</p>`:'')+(gone.length?`<p class="say">${sumOf(gone)} taken out by the office: ${esc(gone.map(cardOf).join('; '))}</p>`:'')
       +(todo.length?`<h3>${todo.length} to look at</h3>`+todo.map(p=>`<div class="row"><div><b>${esc(p.client)}</b><small>${esc(cardOf(p))}</small><small class="bad">${esc(missing(p).join('. '))}</small>${p.inv?`<small>On invoice ${esc(p.inv)}</small>`:own.has(p.id)?'':'<small>Fix it on the device that sent it, or call the office.</small>'}</div>${own.has(p.id)&&!p.inv?`<button type="button" data-edit="${esc(p.id)}">Fix</button>`:''}</div>`).join(''):k&&!stuck.length?'<p><b>Nothing is missing. ✓</b></p>':'')
-      +(k?`<button type="button" class="main" id="dayall">${k===1?'Look at the piece':'Look through all '+k+' pieces'}</button><p class="say" id="dayn">${esc(lookedAt(r.pieces))}</p>`:'')
+      +(k?`<button type="button" class="main" id="dayall">${k===1?'Look at the piece':'Look through all '+k+' pieces'}</button><p class="say" id="dayn">${esc(lookedAt(r.pieces.filter(p=>!p.grp)))}</p>`:'')
       +'<p class="say">Count your cards. If the number does not match, a piece was not entered.</p>';
     await list()}
   catch(e){box.className='todo';box.innerHTML=`<p>${esc(noNet(e)?'Could not reach the office. Your pieces are safe on this device. Check again when you have signal.':e.message)}</p>`}
@@ -352,7 +359,7 @@ const dropPics=id=>{const g=rv.pics.get(id);if(Array.isArray(g))g.forEach(x=>x.u
 async function openReview(toId){const b=$('dayall');if(b){b.disabled=true;b.textContent='Opening…'}
   try{const v=toId?rv.at:back?back.v:visit,r=await askDay(v);
     if(!rv.at||rv.at.date!==v.date||rv.at.loc!==v.loc)for(const id of[...rv.pics.keys()])dropPics(id);
-    rv.at={...v};rv.list=r.pieces;const{mine}=await learn(r,v);rv.mine=new Map(mine.map(p=>[p.id,p]));await list();
+    rv.at={...v};rv.list=r.pieces.filter(p=>!p.grp);const{mine}=await learn(r,v);rv.mine=new Map(mine.map(p=>[p.id,p]));await list();
     $('revt').textContent='Clinic, '+us(v.date);count();
     $('revlist').innerHTML='<p class="say">These are the photos and details the office has. Tap a photo to see it larger. Looks good is optional. It tells the office you checked that piece.</p>'+rv.list.map(p=>`<article class="rv" data-id="${esc(p.id)}"></article>`).join('');
     $('rev').hidden=false;document.body.style.overflow='hidden';near.clear();
@@ -362,14 +369,14 @@ async function openReview(toId){const b=$('dayall');if(b){b.disabled=true;b.text
     for(const p of rv.list){card(p.id);eye.observe(art(p.id))}
     const go=toId&&art(toId);$('rev').scrollTop=go?go.offsetTop-110:0;if(toId&&!go)toast('That piece is no longer in this clinic.')}
   catch(e){toast(noNet(e)?'Could not reach the office. Try again when you have signal.':e.message)}
-  finally{if(b){b.disabled=false;b.textContent=rv.list.length===1?'Look at the piece':'Look through all '+rv.list.length+' pieces'}}}
+  finally{if(b){b.disabled=false;const k=sumOf(rv.list);b.textContent=k===1?'Look at the piece':'Look through all '+k+' pieces'}}}
 const art=id=>[...$('revlist').children].find(x=>x.dataset.id===id),piece=id=>rv.list.find(p=>p.id===id);
-function count(){$('revn').textContent=rv.list.length+(rv.list.length===1?' piece. ':' pieces. ')+lookedAt(rv.list)}
+function count(){$('revn').textContent=pcs(sumOf(rv.list))+'. '+lookedAt(rv.list)}
 function card(id,msg='',bad=false){const p=piece(id),a=art(id);if(!p||!a)return;const m=missing(p),own=rv.mine.get(id),wait=own&&!own.sent,row=(t,v,c)=>v?`<dt>${t}</dt><dd${c?' class="n"':''}>${esc(v)}</dd>`:'',shown=p.tag+p.photos+p.idPic;
   a.className='rv'+(isGood(p)?' good':m.length?' bad':'');
   const st=msg||(wait?'Your fix has not been sent yet. It goes by itself when there is signal.':p.reviewed?(isGood(p)?'You checked it '+p.reviewed:'The office changed this after you checked it.'):''),ap=p.status==='Approved';
   a.innerHTML=`<div class="ph" style="--first:${shown?1:0};--rows:${Math.ceil(Math.max(0,shown-1)/2)}"></div><div><h3>${esc(p.client)}</h3><p class="res ${ap?'a':'r'}">${esc(p.status||'Not marked')}</p>${p.reason?`<p class="why">${esc(labelOf(p))}</p>`:''}
-    <dl>${row('Card #',p.noCard?'No card provided':p.card||'none',!p.noCard)}${p.noCard?'':row('SKU',p.sku||'none',1)}${row('Piece type',p.item)}${row('ID #',p.noLabel?'No ID label found':p.idNum)}${row('Style',p.style)}${row('Finish',p.finish)}${row('Color',p.color)}${row('Delivered',/^\d{4}-\d\d-\d\d$/.test(p.delivered)?us(p.delivered):p.delivered)}${row('Comment',p.comment)}${row('Notes',p.notes)}${row('Invoice',p.inv)}</dl>${m.length?`<p class="miss">${esc(m.join('. '))}</p>`:''}
+    <dl>${row('Card #',p.noCard?'No card provided':p.card||'none',!p.noCard)}${p.noCard?'':row('SKU',p.sku||'none',1)}${row('Piece type',p.item)}${many(p)>1?row('How many',pcs(many(p)),1):''}${row('ID #',p.noLabel?'No ID label found':p.idNum)}${row('Style',p.style)}${row('Finish',p.finish)}${row('Color',p.color)}${row('Delivered',/^\d{4}-\d\d-\d\d$/.test(p.delivered)?us(p.delivered):p.delivered)}${row('Comment',p.comment)}${row('Notes',p.notes)}${row('Invoice',p.inv)}</dl>${m.length?`<p class="miss">${esc(m.join('. '))}</p>`:''}
     <p class="st${bad?' bad':''}" role="status">${esc(st)}</p><div class="act"><button type="button" data-good aria-pressed="${isGood(p)}"${wait?' disabled':''}>${isGood(p)?'Looks good ✓':'Looks good'}</button>${p.inv||!own||own.locked||own.change==='remove'?'':`<button type="button" data-edit="${esc(id)}">Fix</button>`}</div></div>`;
   drawPics(id)}
 function drawPics(id){const a=art(id);if(!a)return;const g=rv.pics.get(id),b=a.querySelector('.ph');
@@ -459,25 +466,29 @@ $('who').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;autoWho=f
 function drawResult(){
   for(const b of $('res').children)b.setAttribute('aria-pressed',b.dataset.r===result);
   $('whybox').hidden=result!=='Rejected';
-  const g={},list=why&&!cfg.reasons.includes(why)?[...cfg.reasons,why]:cfg.reasons;list.forEach(x=>{const i=x.indexOf('|'),k=i<0?'Other':x.slice(0,i).trim();(g[k]=g[k]||[]).push([x,i<0?x:x.slice(i+1).trim()])});
-  $('why').innerHTML=Object.entries(g).map(([k,l])=>`<h3>${esc(k)}</h3><div class="picks">${l.map(([v,s])=>`<button type="button" data-y="${esc(v)}" aria-pressed="${why===v}">${esc(s)}</button>`).join('')}</div>`).join('');
+  const g={},on=whys(why),list=[...cfg.reasons,...on.filter(x=>!cfg.reasons.includes(x))];list.forEach(x=>{const i=x.indexOf('|'),k=i<0?'Other':x.slice(0,i).trim();(g[k]=g[k]||[]).push([x,i<0?x:x.slice(i+1).trim()])});
+  $('why').innerHTML=Object.entries(g).map(([k,l])=>`<h3>${esc(k)}</h3><div class="picks">${l.map(([v,s])=>`<button type="button" data-y="${esc(v)}" aria-pressed="${on.includes(v)}">${esc(s)}</button>`).join('')}</div>`).join('');
 }
 /* Rare: the piece came with no Macy's card. Then there is nothing to read, so he picks everything by hand. Never for approved pieces. */
 function drawCard(){
   $('nocard').setAttribute('aria-pressed',noCard);$('nocardsay').hidden=!noCard;
   for(const x of[$('tag').parentNode,$('ocr'),$('nums'),$('card').closest('.two')])x.style.display=noCard?'none':'';
-  $('types').hidden=!noCard;if(noCard)$('types').innerHTML=cfg.items.map(x=>`<button type="button" data-t="${esc(x)}" aria-pressed="${$('item').value===x}">${esc(x)}</button>`).join('');
-  $('res').children[0].disabled=noCard}
+  $('types').hidden=!noCard;if(noCard)$('types').innerHTML=[...new Set([...cfg.items,'MIXED'])].map(x=>`<button type="button" data-t="${esc(x)}" aria-pressed="${$('item').value===x}">${esc(x)}</button>`).join('');
+  $('res').children[0].disabled=noCard;drawQty()}
+function drawQty(){$('qtybox').hidden=!noCard;if(document.activeElement!==$('qty'))$('qty').value=qty;$('qm').disabled=qty<2;$('qp').disabled=qty>49;$('qtysay').textContent=qty>1?(fixWas?'This changes all '+qty+' pieces. ':'')+'The office gets '+qty+' separate lines. They must have the same client and reasons. If the piece types are different, tap MIXED.':'Leave it at 1, or enter how many of the same kind you have.'}
+const setQty=n=>{qty=Math.max(1,Math.min(50,Math.floor(n)||1));drawQty();drawLabel()};
+$('qm').onclick=()=>{$('qty').blur();setQty(qty-1)};$('qp').onclick=()=>{$('qty').blur();setQty(qty+1)};$('qty').onfocus=()=>$('qty').select();$('qty').oninput=()=>setQty($('qty').value.replace(/\D/g,''));$('qty').onblur=()=>drawQty();
 $('nocard').onclick=()=>{
+  if(noCard&&qty>1&&fixWas){toast('First set How many pieces to 1');return}
   if(!noCard&&(tagPhoto||$('card').value||$('sku').value)&&!confirm('This removes the tag photo, card # and SKU from this piece. Continue?'))return;
-  noCard=!noCard;ocrRun++;
+  noCard=!noCard;qty=1;ocrRun++;
   if(noCard){tagPhoto='';extra={};$('card').value='';$('sku').value='';$('nums').innerHTML='';if(autoWho){setWho('');autoWho=false}askWho=!client();result='Rejected'}
   else{if(!fixWas){result='';why=''}say('Get the whole tag in the picture, barcode included.')}
   showTag();showMore();drawWho();drawResult();drawCard()};
 $('types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){$('item').value=$('item').value===b.dataset.t?'':b.dataset.t;drawCard()}};
 /* The factory staples an ID label under every piece. The office sets which clients need it; normally all of them. */
 const needs=c=>!!cfg.labelAll||(cfg.label||[]).includes(c);
-function drawLabel(){$('idbox').hidden=!needs(client());$('idh').textContent=(client()?client()+' ':'')+'ID label';$('idimg').hidden=!idPhoto;if(idPhoto)$('idimg').src=idPhoto;else $('idimg').removeAttribute('src');
+function drawLabel(){$('idbox').hidden=!needs(client())||noAsk();$('idh').textContent=(client()?client()+' ':'')+'ID label';$('idimg').hidden=!idPhoto;if(idPhoto)$('idimg').src=idPhoto;else $('idimg').removeAttribute('src');
   $('idtxt').textContent=idPhoto?'Retake the ID label photo':'Photograph the ID label';$('nolab').setAttribute('aria-pressed',noLabel);$('idbtn').classList.toggle('main',!idPhoto&&!noLabel)}
 function saySay(t,bad){$('idsay').textContent=t;$('idsay').className='say'+(bad?' bad':'')}
 const IDNUM=/([A-Z]{2,4}\d{9,16}(?:\/\d{1,2})?)/;
@@ -533,28 +544,28 @@ $('idNum').oninput=()=>{if($('idNum').value.trim()){noLabel=false;drawLabel()}};
 function marks(){
   const m=(id,ok,yes,no)=>{$(id).textContent=ok?yes:no;$(id).className='ok'+(ok?' done':'')};
   m('k1',noCard?$('item').value.trim():$('card').value.trim()||$('sku').value.trim(),'Done ✓',noCard?'Piece type needed':'Card # or SKU needed');m('k2',client(),'Done ✓','Choose one');
-  m('k3',result,'Done ✓','Tap one');m('k5',why,'Done ✓','Tap one');m('k7',$('idNum').value.trim()||noLabel,'Done ✓','ID # needed');
+  m('k3',result,'Done ✓','Tap one');m('k5',why,whys(why).length>1?whys(why).length+' reasons ✓':'Done ✓','Tap at least one');m('k7',$('idNum').value.trim()||noLabel,'Done ✓','ID # needed');
   m('k4',shots.length||inOffice,(shots.length+inOffice)+' of 8'+(inOffice?', '+inOffice+' at the office':''),'Optional, up to 8');$('tagbox').classList.toggle('has',!!tagPhoto||!!fixWas);drawLabel();
 }
 $('res').onclick=e=>{const b=e.target.closest('[data-r]');if(b){result=b.dataset.r;drawResult()}};
-$('why').onclick=e=>{const b=e.target.closest('[data-y]');if(b){why=why===b.dataset.y?'':b.dataset.y;drawResult()}};
+$('why').onclick=e=>{const b=e.target.closest('[data-y]');if(b){const v=b.dataset.y,on=whys(why),set=on.includes(v)?on.filter(x=>x!==v):[...on,v],o=cfg.reasons;why=set.sort((a,b)=>(o.indexOf(a)+1||99)-(o.indexOf(b)+1||99)).join(AND);drawResult()}};
 const dirty=()=>!!(editing||noCard||tagPhoto||who||shots.length||result||$('card').value||$('sku').value||$('idNum').value||idPhoto||$('comment').value||$('delivered').value);
 function showTag(){$('tagimg').hidden=!tagPhoto;if(tagPhoto)$('tagimg').src=tagPhoto;else $('tagimg').removeAttribute('src');$('tagtxt').textContent=tagPhoto||fixWas?'Retake the tag photo':'Photograph the tag'}
 function drawShots(){$('shots').innerHTML=offPics.filter(x=>!cut.includes(x.id)).map(x=>`<div class="th">${x.src?`<img class="off" src="${x.src}" alt="Clinic photo at the office">`:''}<em>Sent</em><button type="button" data-cut="${esc(x.id)}" aria-label="Take out this photo"></button></div>`).join('')+shots.map((s,i)=>`<div class="th"><img src="${s}" alt="Clinic photo ${i+1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i+1}"></button></div>`).join('')+(shots.length+inOffice<8?'<label class="btn add" aria-label="Add a clinic photo"><input type="file" id="shot" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>':'')}
 function say(t,bad){$('ocr').textContent=t;$('ocr').className='say'+(bad?' bad':'')}
 function resetPiece(keepEdit){
-  ocrRun++;pieceRun++;if(!keepEdit){editing=null;if(back){visit=back.v;back=null;showVisit()}}fixWas=null;inOffice=0;offPics=[];cut=[];$('offsay').hidden=true;$('nofix').hidden=true;$('save').textContent='Send piece';who='';result='';why='';idPhoto='';noLabel=false;noCard=false;idRun++;saySay('');$('idnums').innerHTML='';tagPhoto='';shots=[];extra={};autoWho=false;askWho=false;showMore();
+  ocrRun++;pieceRun++;if(!keepEdit){editing=null;if(back){visit=back.v;back=null;showVisit()}}fixWas=null;inOffice=0;offPics=[];cut=[];$('offsay').hidden=true;$('nofix').hidden=true;$('save').textContent='Send piece';who='';result='';why='';idPhoto='';noLabel=false;noCard=false;qty=1;idRun++;saySay('');$('idnums').innerHTML='';tagPhoto='';shots=[];extra={};autoWho=false;askWho=false;showMore();
   for(const k of FIELDS)$(k).value='';
   $('nums').innerHTML='';say('Get the whole tag in the picture, barcode included.');$('ptitle').textContent='Tag';$('clear').textContent='Clear';
   drawWho();drawResult();drawShots();showTag();drawCard();keep();
 }
 /* The piece being typed survives if the iPhone closes the app (this can happen while the camera is open). */
 let keepT;
-function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,fixWas,inOffice,cut,back,who,result,why,idPhoto,noLabel,noCard,tagPhoto,shots,extra,autoWho,askWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
+function keep(){marks();clearTimeout(keepT);keepT=setTimeout(()=>setKv('draft',dirty()?{visit,editing,fixWas,inOffice,cut,back,who,result,why,idPhoto,noLabel,noCard,qty,tagPhoto,shots,extra,autoWho,askWho,f:FIELDS.map(k=>$(k).value)}:null).catch(()=>{}),250)}
 async function restore(){
   const d=await kv('draft');if(!d||!d.visit)return;
   let ep=null;if(d.editing){ep=await getPiece(d.editing);if(!ep||ep.locked||ep.inv||ep.change==='remove'||(ep.sent&&!d.fixWas))return}
-  visit=d.visit;showVisit();resetPiece();editing=d.editing;fixWas=d.fixWas||null;inOffice=d.inOffice||0;cut=d.cut||[];back=d.back||null;who=d.who||'';result=d.result||'';why=d.why||'';idPhoto=d.idPhoto||'';noLabel=!!d.noLabel;noCard=!!d.noCard;tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;askWho=!!d.askWho;showMore();
+  visit=d.visit;showVisit();resetPiece();editing=d.editing;fixWas=d.fixWas||null;inOffice=d.inOffice||0;cut=d.cut||[];back=d.back||null;who=d.who||'';result=d.result||'';why=d.why||'';idPhoto=d.idPhoto||'';noLabel=!!d.noLabel;noCard=!!d.noCard;qty=many(d);tagPhoto=d.tagPhoto;shots=d.shots;extra=d.extra||{};autoWho=!!d.autoWho;askWho=!!d.askWho;showMore();
   FIELDS.forEach((k,i)=>$(k).value=d.f[i]||'');drawWho();drawResult();drawShots();showTag();drawCard();keep();
   if(ep)fixing(ep)
 }
@@ -578,7 +589,7 @@ $('save').onclick=async()=>{
   if(noCard&&result!=='Rejected')return need('A piece with no card can only be Rejected','resbox');
   if(result==='Rejected'&&!why)return need('Tap the reason it was rejected','whybox');
   if(!$('item').value.trim()&&!confirm('The piece type is blank. Send it anyway?'))return need('Type the piece type','item');
-  if(!fixWas&&needs(client())&&!$('idNum').value.trim()&&!noLabel&&!confirm(idPhoto?'The ID # is blank. Send this piece anyway? The office can type it in from the photo.':'This piece has no ID label photo and no ID #. Send it anyway?'))return need('Photograph the ID label','idbox');
+  if(!fixWas&&needs(client())&&!$('idNum').value.trim()&&!noLabel&&!noAsk()&&!confirm(idPhoto?'The ID # is blank. Send this piece anyway? The office can type it in from the photo.':'This piece has no ID label photo and no ID #. Send it anyway?'))return need('Photograph the ID label','idbox');
   const cn=$('card').value.trim(),sn=$('sku').value.trim();
   if(cn&&!/^7\d{7}$/.test(cn)&&!confirm('Card # '+cn+' does not look right. Card numbers have 8 digits and start with 7. Send it anyway?'))return need('Check the card # against the tag','card');
   if(sn&&!/^\d{7}$/.test(sn)&&!confirm('SKU '+sn+' does not look right. SKUs have 7 digits. Send it anyway?'))return need('Check the SKU against the tag','card');
@@ -595,7 +606,7 @@ $('save').onclick=async()=>{
       if(!p.tagPhoto&&!p.idPhoto&&!p.photos.length&&!cut.length&&!p.again&&WAS.every(k=>String(p[k]||'')===String(fixWas[k]||''))){await putPiece({...p,sent:p.first,change:'',was:null,cut:null});resetPiece();await list();toast('Nothing was changed');if(goBack)returnTo();else scrollTo(0,0);return}
     }else if(old&&old.tried)p.redo=true; // it may have reached the office without the phone hearing back
     const name=p.client,fix=atOffice(old);await putPiece(p);     // saved on the phone first, always
-    resetPiece();await list();scrollTo(0,0);toast(fix?name+' piece fixed. Sending it to the office.':name+' piece saved. Ready for the next one.');if(goBack)returnTo();else sync();
+    resetPiece();await list();scrollTo(0,0);toast(fix?name+(many(p)>1?', '+pcs(many(p)):' piece')+' fixed. Sending to the office.':name+(many(p)>1?', '+pcs(many(p)):' piece')+' saved. Ready for the next one.');if(goBack)returnTo();else sync();
   }catch(e){toast('The phone could not save this piece: '+(e.message||e))}
   finally{saving=false;$('save').disabled=false}
 };
